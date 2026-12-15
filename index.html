@@ -30,10 +30,10 @@ h2{font-size:clamp(32px,4vw,52px)}h3{font-size:24px}
 nav.tabs{position:sticky;top:0;z-index:5;background:rgba(232,232,229,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.tabs .pill{display:flex;gap:0;overflow-x:auto}
 nav.tabs a{flex:none;color:var(--mute);text-decoration:none;padding:13px 16px 11px;font:400 14px var(--mono);border-bottom:2px solid transparent}
-nav.tabs a::before{content:attr(data-n) " ";color:var(--line)}
+
 nav.tabs a:hover{color:var(--ink)}
 nav.tabs a.on{color:var(--ink);border-color:var(--co)}
-nav.tabs a.on::before{color:var(--co)}
+
 nav.tabs a:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
 main{padding:clamp(28px,4vw,56px) 0 120px}
 .view[hidden]{display:none}
@@ -235,6 +235,36 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 .hkey{display:flex;gap:4px;align-items:center;justify-content:flex-end;margin-top:10px;font:12px var(--mono);color:var(--mute)}.hkey i{width:12px;height:12px;border-radius:2px;display:inline-block}
 #lMood button.on{background:var(--co);color:#fff;border-color:var(--co)}
 .moodRow{display:flex;gap:6px;flex-wrap:wrap}
+
+/* simpler first run */
+nav.tabs .more{border:0;border-bottom:2px solid transparent;border-radius:0;min-height:0;padding:13px 16px 11px;color:var(--mute);background:none}
+nav.tabs .more:hover{background:none;color:var(--ink)}
+nav.tabs .more.on{color:var(--ink);border-color:var(--co)}
+nav.tabs .more::after{content:" ▾";font-size:11px}
+.moreMenu{position:absolute;left:max(20px,4vw);top:100%;width:min(420px,92vw);background:var(--solid);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 24px 60px -30px rgba(0,0,0,.35);padding:6px;z-index:9;display:grid}
+.moreMenu[hidden]{display:none}
+.moreMenu a{display:grid;gap:2px;padding:12px 14px;border-radius:4px;color:var(--ink);text-decoration:none}
+.moreMenu a:hover,.moreMenu a:focus-visible{background:var(--soft)}
+.moreMenu a b{font:400 22px/1.1 var(--serif)}
+.moreMenu a span{font-size:14px;color:var(--mute)}
+nav.tabs{position:sticky}
+#welcome{padding:clamp(20px,5vw,60px) 0}
+.wel{max-width:760px;margin:0 auto}
+.welH{font-size:clamp(38px,5.4vw,68px)!important;margin-bottom:clamp(24px,4vw,40px)}
+.steps{list-style:none;margin:0 0 clamp(24px,4vw,40px);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid var(--ink);padding-top:12px;display:grid;gap:4px}
+.steps li::before{content:counter(s,decimal-leading-zero);font:13px var(--mono);color:var(--co)}
+.steps b{font:400 26px/1.1 var(--serif)}
+.steps span{color:var(--mute);font-size:15px}
+@media(max-width:640px){.steps{grid-template-columns:minmax(0,1fr)}}
+.hint{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;border:1px solid var(--co);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;background:rgba(43,43,255,.04)}
+.hint p{margin:0}
+.hint button{flex:none;min-height:36px;font-size:13px}
+.jarTop.solo{grid-template-columns:minmax(0,1fr)}.resu[hidden]{display:none}.moreMenu a span{font:14px/1.4 Inter,sans-serif}
+.cap .extra{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cap .extra .btn,.cap .extra button,.cap .extra select{min-height:38px;font-size:13px;border-color:var(--line)}
+@media(hover:hover){.sp .meta select,.sp .meta button{opacity:0;transition:opacity .2s}.sp:hover .meta select,.sp:hover .meta button,.sp:focus-within .meta select,.sp:focus-within .meta button{opacity:1}}
+.resu .sp .meta button{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -261,32 +291,54 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 </header>
 <nav class="tabs" aria-label="Sections">
   <div class="in"><div class="pill">
-    <a href="#jar" data-n="01">Spark Jar</a><a href="#board" data-n="02">Moodboard</a><a href="#studio" data-n="03">Studio Mode</a><a href="#garden" data-n="04">Version Garden</a><a href="#prompt" data-n="05">Constraints</a><a href="#ledger" data-n="06">Ledger</a><a href="#taste" data-n="07">Taste Map</a><a href="#seed" data-n="08">Sketch-to-Seed</a><a href="#model" data-n="09">Data model</a>
+    <a href="#jar">Ideas</a><a href="#board">Moodboard</a><a href="#studio">Focus</a><a href="#garden">Versions</a><button type="button" id="moreBtn" class="more" aria-expanded="false" aria-controls="moreMenu">More</button>
   </div></div>
+  <div id="moreMenu" class="moreMenu" hidden>
+    <a href="#prompt"><b>Prompts</b><span>Get a random creative brief to start something new</span></a>
+    <a href="#ledger"><b>Habits</b><span>See when and how much you make</span></a>
+    <a href="#taste"><b>Taste</b><span>Rate pictures you like and see your style</span></a>
+    <a href="#seed"><b>Notebook to map</b><span>Turn a photo of notes into a mind map</span></a>
+    <a href="#model"><b>How it works</b><span>Your data, examples and the maths</span></a>
+  </div>
+
 </nav>
 
 <main><div class="in">
+  <section id="welcome" hidden>
+    <div class="wel">
+      <p class="mono mute small" style="margin:0 0 10px">Welcome</p>
+      <h2 class="welH">A quiet place to catch ideas and make something from them.</h2>
+      <ol class="steps">
+        <li><b>Catch</b><span>Write down any idea, link or picture. They sort themselves into groups.</span></li>
+        <li><b>Collect</b><span>Drop images on a moodboard to pull out colours and fonts.</span></li>
+        <li><b>Make</b><span>Start a focus timer. When you stop, leave a note for next time.</span></li>
+      </ol>
+      <form id="welForm" class="card" style="display:grid;gap:12px">
+        <label for="welText" class="small mute">Start with one idea. Anything on your mind.</label>
+        <textarea id="welText" rows="3" placeholder="For example: a zine about night markets"></textarea>
+        <div class="row"><button class="pri" type="submit">Save my first idea</button><button type="button" id="welSample">Look around with examples first</button></div>
+      </form>
+    </div>
+  </section>
   <div id="importBar"></div>
 
   <!-- SPARK JAR -->
   <section class="view" id="v-jar">
     <div class="jarTop">
       <form class="card cap" id="capForm">
-        <label for="sText"><h2>Drop a spark</h2></label>
-        <textarea id="sText" placeholder="An idea, a link, a lyric… paste or drop an image here too. Ctrl+Enter to add."></textarea>
+        <label for="sText"><h2>Catch an idea</h2></label>
+        <textarea id="sText" placeholder="Type anything: an idea, a link, a line you liked…"></textarea>
         <div id="attach" class="row"></div>
-        <div class="row">
-          <label class="btn" for="sFile">Image or audio</label><input type="file" id="sFile" accept="image/*,audio/*">
-          <button type="button" id="sMic" hidden>Speak it</button>
-          <select id="sProj" aria-label="Project for this spark"></select>
-          <button type="submit" class="pri">Add spark</button>
+        <div class="row" style="justify-content:space-between">
+          <button type="submit" class="pri">Save idea</button>
+          <div class="extra"><label class="btn" for="sFile">Add a picture or sound</label><input type="file" id="sFile" accept="image/*,audio/*"><button type="button" id="sMic" hidden>Speak it</button><select id="sProj" aria-label="Which project it belongs to"></select></div>
         </div>
       </form>
       <div class="card resu" id="resu"></div>
     </div>
     <div class="jarHead">
-      <div><h2>Themes</h2><div class="mute small" id="grpInfo"></div></div>
-      <div class="row"><input type="search" id="sFind" placeholder="Search sparks" aria-label="Search sparks"><button type="button" id="regroup">Regroup now</button></div>
+      <div><h2>Your ideas</h2><div class="mute small" id="grpInfo"></div></div>
+      <div class="row"><input type="search" id="sFind" placeholder="Search ideas" aria-label="Search ideas"><button type="button" id="regroup" class="sm">Regroup</button></div>
     </div>
     <div id="themes" class="themes"></div>
   </section>
@@ -321,7 +373,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
           <p class="mute small" style="margin:6px 0">One line for future you. It greets you next time you open this project.</p>
           <textarea id="leaveNote" rows="3"></textarea>
           <div class="small mute" style="margin-top:10px">How did it feel?</div><div class="moodRow" id="leaveMood" style="margin-top:6px"></div>
-          <label class="row small" style="margin-top:10px"><input type="checkbox" id="leaveVer" checked> Also save this as a version in the Version Garden</label>
+          <label class="row small" style="margin-top:10px"><input type="checkbox" id="leaveVer" checked> Also save this as a version</label>
           <div class="row" style="margin-top:8px"><button class="pri" type="submit">Save snapshot</button><button type="button" id="leaveSkip">Skip</button></div>
         </form>
         <div class="card lift"><h3>Ambient sound</h3>
@@ -336,7 +388,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 
   <!-- VERSION GARDEN -->
   <section class="view" id="v-garden" hidden>
-    <div class="jarHead"><div><h2 id="gTitle">Version Garden</h2><div class="mute small lead">Every iteration of a project as a branching tree. Branch from any version to try another direction without losing the first.</div></div>
+    <div class="jarHead"><div><h2 id="gTitle">Versions</h2><div class="mute small lead">Save each step of your work. To try a different direction, branch from an older version; nothing is lost.</div></div>
       <div class="row"><button type="button" id="gSnap">Snapshot the moodboard</button></div></div>
     <div class="gLay">
       <div class="card gTree"><div class="gWrap"><svg id="gSvg" role="img" aria-label="Version tree"></svg></div></div>
@@ -357,11 +409,11 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 
   <!-- CONSTRAINT ENGINE -->
   <section class="view" id="v-prompt" hidden>
-    <div class="jarHead"><div><h2>Constraint Engine</h2><div class="mute small lead">Roll a brief with limits built in. Lock the parts you like, reroll the rest, then start a project from it.</div></div></div>
+    <div class="jarHead"><div><h2>Prompts</h2><div class="mute small lead">Stuck? Roll a random brief. Keep the parts you like, roll again for the rest, then start.</div></div></div>
     <div class="cLay">
       <div class="cDeck" id="cDeck"></div>
       <div class="card" style="display:grid;gap:12px;align-content:start">
-        <h3>Controls</h3>
+        <h3>Options</h3>
         <label for="cRules" class="small mute">Number of rules: <span id="cRulesN">2</span></label><input type="range" id="cRules" min="1" max="3" value="2">
         <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cJar" checked style="margin-top:5px"> Seed the brief from my Spark Jar</label>
         <div class="row"><button class="pri" type="button" id="cRoll">Roll</button><button type="button" id="cStart">Start a project from this</button></div>
@@ -374,7 +426,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 
   <!-- CREATIVE LEDGER -->
   <section class="view" id="v-ledger" hidden>
-    <div class="jarHead"><div><h2 id="lHead">Creative Ledger</h2><div class="mute small lead" id="lSub">Your making habits, read from sessions, sparks and versions.</div></div>
+    <div class="jarHead"><div><h2 id="lHead">Habits</h2><div class="mute small lead" id="lSub">Your making habits, read from sessions, sparks and versions.</div></div>
       <div><div class="small mute" style="margin-bottom:6px">How do you feel about your work today?</div><div class="row" id="lMood"></div></div></div>
     <div class="lStats" id="lStats"></div>
     <div class="lLay">
@@ -390,7 +442,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 
   <!-- TASTE MAP -->
   <section class="view" id="v-taste" hidden>
-    <div class="jarHead"><div><h2>Taste Map</h2><div class="mute small">Rate references. Similar-looking images sit close together; your ratings colour the map and predict how you'd rate the rest.</div></div>
+    <div class="jarHead"><div><h2>Your taste</h2><div class="mute small">Add pictures you like or dislike and rate them. Similar pictures sit together, and the map guesses how you'd rate the rest.</div></div>
       <div class="row"><label class="btn pri" for="tFile">Add references</label><input type="file" id="tFile" accept="image/*" multiple></div></div>
     <div class="tLay">
       <div class="card mapc">
@@ -407,7 +459,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 
   <!-- SKETCH TO SEED -->
   <section class="view" id="v-seed" hidden>
-    <div class="jarHead"><div><h2>Sketch-to-Seed</h2><div class="mute small">Turn a notebook page into an editable mind map. Lines of writing become nodes and their indent becomes the hierarchy.</div></div></div>
+    <div class="jarHead"><div><h2>Notebook to mind map</h2><div class="mute small">Take a photo of a notebook page. Each line becomes a bubble, and indented lines become branches.</div></div></div>
     <div class="sLay">
       <div style="display:grid;gap:16px;align-content:start">
         <div class="card" style="display:grid;gap:10px">
@@ -434,7 +486,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
   <section class="view" id="v-model" hidden>
     <div class="mGrid">
       <div class="card">
-        <h2>One project, many lenses</h2>
+        <h2>How it works</h2>
         <p>Everything in the studio is an item with a <code>kind</code> and an optional <code>projectId</code>. Each feature is a lens over the same items, so later stages add new kinds without touching the old ones.</p>
 <pre>Project   { id, kind:"project", name, color, constraint?, createdAt }
 Spark     { id, kind:"spark", projectId|null, type:"text|link|image|audio",
@@ -641,7 +693,7 @@ function tokens(s,orig){
 }
 function groupSparks(list){
   const N=list.length;if(!N)return{};
-  if(N<4){const g={};list.forEach(s=>g[s.id]='Early sparks');return g}
+  if(N<4){const g={};list.forEach(s=>g[s.id]='Your first ideas');return g}
   const orig=new Map(),docs=list.map(s=>tokens(s,orig)),df=new Map();
   docs.forEach(d=>new Set(d).forEach(w=>df.set(w,(df.get(w)||0)+1)));
   const vocab=[...df.keys()].filter(w=>df.get(w)<N),ix=new Map(vocab.map((w,i)=>[w,i])),D=vocab.length;
@@ -680,14 +732,14 @@ function rJar(){
   const sp=items('spark').filter(s=>!s.archived),m=S.items.get('meta-themes'),g=m&&m.groups||{};
   const q=$('#sFind').value.trim().toLowerCase();
   const shown=sp.filter(s=>!q||((s.text||'')+' '+(s.url||'')+' '+(s.name||'')).toLowerCase().includes(q));
-  const NEW='New since last grouping',cols=new Map();
+  const NEW='Just added',cols=new Map();
   shown.forEach(s=>{const l=g[s.id]||NEW;if(!cols.has(l))cols.set(l,[]);cols.get(l).push(s)});
   const order=[...cols].sort((a,b)=>(b[0]===NEW)-(a[0]===NEW)||b[1].length-a[1].length);
-  $('#grpInfo').textContent=m?`${sp.length} sparks, grouped ${ago(m.at)}. Grouping runs again each day you open the jar.`:`${sp.length} sparks`;
+  $('#grpInfo').textContent=sp.length<4?'Once you have a few ideas, similar ones are grouped together automatically.':`${sp.length} ideas, grouped by the words they share.`;
   $('#themes').innerHTML=order.length?order.map(([l,a])=>`<div class="card lift theme${l===NEW?' new':''}"><h3>${esc(l)}<span>${a.length}</span></h3>${a.map(s=>sparkCard(s)).join('')}</div>`).join('')
-    :S.ready?`<div class="card empty" style="column-span:all"><h2>${q?'Nothing matches that search':'Your jar is empty'}</h2><p class="mute">${q?'Try another word.':'Drop your first spark above, or load a sample studio to see every feature filled in.'}</p>${q?'':'<button type="button" class="pri" data-act="sample">Load sample studio</button>'}</div>`:'<p class="mute">Loading…</p>';
+    :S.ready?`<div class="card empty" style="column-span:all"><h2>${q?'Nothing matches that search':'No ideas yet'}</h2><p class="mute">${q?'Try another word.':'Type one in the box above. Small ones count.'}</p>${q?'':'<button type="button" data-act="sample">Show me examples</button>'}</div>`:'<p class="mute">Loading…</p>';
   const rs=resurface(sp);
-  $('#resu').innerHTML=`<h3>From the back of the jar</h3>`+(rs.length?rs.map(s=>sparkCard(s,1)).join(''):`<p style="margin:0">Sparks older than three days come back here, oldest and least-seen first.</p>`);
+  $('#resu').hidden=!rs.length;$('#resu').closest('.jarTop').classList.toggle('solo',!rs.length);$('#resu').innerHTML=`<h3>Worth another look</h3><p class="small" style="margin:0;color:#8d8fb8">Older ideas you haven't seen in a while.</p>`+rs.map(s=>sparkCard(s,1)).join('');
 }
 function sparkAction(e){
   const t=e.target.closest('[data-act]');if(!t||t.tagName==='SELECT'&&e.type==='click')return;
@@ -1045,7 +1097,7 @@ function lineage(v,byId){const a=[];let c=v;while(c&&c.parentId&&byId.has(c.pare
 function vCard(v,byId){const up=lineage(v,byId);return`${v.img?`<img src="${esc(v.img)}" alt="">`:''}${v.palette?`<div class="sw" style="margin-top:8px">${v.palette.map(c=>`<i style="background:${esc(c.hex)};flex:${c.share}"></i>`).join('')}</div>`:''}<h3 style="margin-top:12px">${esc(v.title)}</h3><div class="small mute mono">${esc(fdate(v.createdAt))} · ${up.length?`${up.length} step${up.length>1?'s':''} from the root, grew from “${esc(up[0].title)}”`:'root version'}</div>${v.note?`<p style="margin:10px 0 0">${esc(v.note)}</p>`:''}`}
 function rGarden(){
   const p=curProj(),list=vList(p),{byId,kids}=vTree(list);
-  $('#gTitle').textContent=p?p.name+' versions':'Version Garden';
+  $('#gTitle').textContent=p?'Versions of '+p.name:'Versions';
   if(gSel&&!byId.has(gSel))gSel=null;if(gCmp&&!byId.has(gCmp))gCmp=null;
   const head=vHead(list);if(!gSel&&head)gSel=head.id;
   drawGarden();
@@ -1149,7 +1201,7 @@ function rLedger(){
   const TOD=[['Night (0–6)',0,6],['Morning (6–12)',6,12],['Afternoon (12–18)',12,18],['Evening (18–24)',18,24]].map(([n,a,b])=>[n,ses.filter(s=>{const h=new Date(s.start).getHours();return h>=a&&h<b}).reduce((x,s)=>x+s.minutes,0)]);bars(ses.length?TOD:[],'#lTod');
   const byP=new Map();ses.forEach(s=>byP.set(s.projectId,(byP.get(s.projectId)||0)+s.minutes));bars([...byP].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>[(S.items.get(k)||{name:'Deleted project'}).name,v]),'#lProj');
   const m30=ses.filter(s=>s.start>=t0-29*DAY).reduce((a,s)=>a+s.minutes,0),bd=[...W7].sort((a,b)=>b[1]-a[1])[0],bt=[...TOD].sort((a,b)=>b[1]-a[1])[0];
-  $('#lHead').textContent=ses.length?`${hm(m30)} of making in the last 30 days`:'Creative Ledger';
+  $('#lHead').textContent=ses.length?`${hm(m30)} of making in the last 30 days`:'Habits';
   $('#lSub').textContent=ses.length?`You work most on ${bd[0]}s, and most in the ${bt[0].split(' ')[0].toLowerCase()}. Read from your sessions, sparks and versions.`:'Your making habits, read from sessions, sparks and versions. End a Studio session to start the ledger.';
   const today=moods.find(m=>m.createdAt>=t0);
   $('#lMood').innerHTML=MOODS.map((n,i)=>`<button type="button" class="sm${today&&today.value===i+1?' on':''}" data-mood="${i+1}">${i+1} ${n}</button>`).join('');
@@ -1206,13 +1258,34 @@ function loadSample(){
   ['sunset','desert','grid','neon','pastel','mono','ocean','forest'].forEach((s,i)=>[0,1].forEach(k=>{const c=art(s,100+i*7+k),px=pixels(c);mk({id:uid(),kind:'ref',img:c.toDataURL('image/jpeg',.75),f:feats(px),palette:palette(px),rating:k===0||i<3?R[s]:null,name:s,createdAt:now-(30-i*2-k)*36e5})}));
   const nodes=outlineToNodes('Night market zine\n  Look\n    neon on wet asphalt\n    hand-painted signs\n  Print\n    risograph, two inks\n    A5 fold-out\n  Content\n    stall interviews\n    recipes\n    map of the market');
   mk({id:uid(),kind:'map',projectId:p1.id,title:'Night market zine plan',nodes,createdAt:now-2*DAY});
-  putMany(A);pid=p1.id;pref.set('pid',pid);MM=null;regroup(1);render();toast('Loaded a sample studio. Remove it any time from Data model.');
+  putMany(A);pid=p1.id;pref.set('pid',pid);MM=null;regroup(1);render();toast('Examples added. Remove them any time under More, How it works.');
 }
 
 /* ---------------- router ---------------- */
 const VIEWS=['jar','board','studio','garden','prompt','ledger','taste','seed','model'];let view='jar';
-function render(){renderHead();({jar:rJar,board:rBoard,studio:rStudio,garden:rGarden,prompt:rPrompt,ledger:rLedger,taste:rTaste,seed:rSeed,model:rModel})[view]()}
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'jar';$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+const HINTS={
+  jar:'Write any idea in the box and press Save. Ideas older than a few days come back so you can decide what to do with them.',
+  board:'Pick a project at the top, then drop images here. Each picture gets its main colours, a few mood words and a font idea.',
+  studio:'Press Start and work. When you finish, write one line about where you stopped; it greets you next time.',
+  garden:'Save a version whenever you reach a step worth keeping. Click any version to see it or branch from it.',
+  prompt:'Press Roll for a random brief. Lock what you like, roll again, then Start to open a project with the timer set.',
+  ledger:'This fills in by itself as you use Focus, save ideas and log how you feel.',
+  taste:'Add a few pictures and rate them from −2 to +2. After four ratings it tells you what you tend to like.',
+  seed:'Choose a clear photo of a notebook page, or type an outline. Click a bubble to edit it.'};
+function hint(){const el=$('#v-'+view);if(!el)return;let h=el.querySelector('.hint');const seen=pref.get('hints',{});
+  if(!HINTS[view]||seen[view]){if(h)h.remove();return}
+  if(!h){h=document.createElement('div');h.className='hint';h.innerHTML=`<p>${HINTS[view]}</p><button type="button" class="sm">Got it</button>`;h.querySelector('button').onclick=()=>{seen[view]=1;pref.set('hints',seen);h.remove()};el.prepend(h)}}
+const firstRun=()=>S.ready&&!pref.get('welcomed',false)&&![...S.items.values()].some(i=>i.kind!=='meta');
+function welcome(){const on=firstRun();$('#welcome').hidden=!on;$('nav.tabs').hidden=on;$('.proj').style.visibility=on?'hidden':'';if(on)$$('.view').forEach(v=>v.hidden=true);return on}
+$('#welForm').onsubmit=e=>{e.preventDefault();const t=$('#welText').value.trim();if(!t){$('#welText').focus();return}pref.set('welcomed',true);put({id:uid(),kind:'spark',projectId:null,type:'text',text:t,seen:0},1);location.hash='jar';route();toast('Saved. Add more whenever something comes to mind.')};
+$('#welSample').onclick=()=>{pref.set('welcomed',true);loadSample();location.hash='jar';route()};
+const mb=$('#moreBtn'),mm=$('#moreMenu');
+mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};
+document.addEventListener('click',e=>{if(!mm.hidden&&!e.target.closest('#moreMenu')){mm.hidden=true;mb.setAttribute('aria-expanded','false')}});
+mm.addEventListener('click',e=>{if(e.target.closest('a')){mm.hidden=true;mb.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mm.hidden){mm.hidden=true;mb.focus()}});
+function render(){renderHead();if(welcome())return;hint();({jar:rJar,board:rBoard,studio:rStudio,garden:rGarden,prompt:rPrompt,ledger:rLedger,taste:rTaste,seed:rSeed,model:rModel})[view]()}
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'jar';$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',['prompt','ledger','taste','seed','model'].includes(view));render()}
 addEventListener('hashchange',route);
 route();connect();
 }

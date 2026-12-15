@@ -19,6 +19,8 @@ Run locally, data is saved in the browser's `localStorage`. Inside the Claude ar
 
 ## Features
 
+New users see a short welcome that asks for one idea (or loads examples). The menu shows four everyday tools (Ideas, Moodboard, Focus, Versions); the rest sit under **More**, and each page shows a one-line tip until dismissed. The table below uses the internal feature names.
+
 | Tab | What it does |
 | --- | --- |
 | **Spark Jar** | Capture text, links, images and audio files. Sparks are grouped into themes once a day; sparks older than three days resurface. |
