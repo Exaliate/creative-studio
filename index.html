@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Creative studio</title>
-<meta name="claude:search" content="A monochrome, hardware-inspired creative studio app over a drifting wire-and-dot field, for capturing and developing ideas. Spark Jar collects notes, links, images and audio and groups them into themes; Moodboard pulls palettes, keywords and font pairings from images; Studio Mode is a focus timer with ambient sound; Taste Map plots rated references on a 2D map; Sketch-to-Seed turns a notebook photo into an editable mind map. Grey instrument panels, an LCD focus timer and an ultramarine screen map, like an idea inbox plus moodboard tool.">
+<meta name="claude:search" content="A monochrome, hardware-inspired creative studio app over a drifting wire-and-dot field. Spark Jar groups ideas into themes, Moodboard extracts palettes and fonts, Studio Mode is an LCD focus timer, Version Garden keeps a branching history, the Constraint Engine rolls creative briefs, the Ledger tracks habits and mood, Taste Map plots rated references and Sketch-to-Seed turns notebook photos into mind maps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&family=Archivo+Black&family=Karla:wght@400;700&family=Fraunces:wght@600&family=Space+Grotesk:wght@600&family=IBM+Plex+Mono&family=DM+Serif+Display&family=Playfair+Display:wght@700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -132,7 +132,7 @@ body.focus .top,body.focus nav.tabs,body.focus .noFocus{display:none}
 body.focus main{padding-top:6vh}
 input[type=range]{width:100%;accent-color:var(--co);min-height:44px}
 .bars{display:grid;gap:10px}
-.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font:13px var(--mono)}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font:13px var(--mono)}
 .bar b{font-weight:400}
 .bar span{height:4px;background:var(--line);position:relative;overflow:hidden}
 .bar span i{position:absolute;top:0;bottom:0;background:var(--co)}
@@ -192,6 +192,49 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 .theme h3 span{text-shadow:0 0 10px rgba(43,43,255,.2)}
 .card{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 60px -40px rgba(0,0,0,.22)}
 .clock{box-shadow:0 1px 0 #fff inset,0 30px 70px -44px rgba(0,0,0,.35)}
+/* garden */
+.gLay{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,2.4vw,30px);align-items:start}
+@media(max-width:860px){.gLay{grid-template-columns:minmax(0,1fr)}}
+.gTree{padding:0;overflow:hidden}
+.gWrap{overflow:auto;max-height:680px;background-color:#f2f2ef;background-image:radial-gradient(#c4c4bf 1px,transparent 1px);background-size:18px 18px}
+#gSvg{display:block}
+#gSvg g[data-v]{cursor:pointer}
+#gDetail img,.cmp img{width:100%;border-radius:2px;max-height:260px;object-fit:cover;display:block}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px);margin-top:clamp(18px,2.4vw,30px)}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}
+/* constraints */
+.cLay{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px);align-items:start}
+@media(max-width:860px){.cLay{grid-template-columns:minmax(0,1fr)}}
+.cDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;min-height:150px;display:grid;align-content:space-between;gap:10px;box-shadow:var(--sh)}
+.tile .k{font:13px var(--mono);color:var(--mute)}
+.tile .v{font:400 clamp(24px,2.6vw,32px)/1.08 var(--serif)}
+.tile.scr{background:var(--scr);color:#e6e7ff;border-color:#232330;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.tile.scr .k{color:#8d8fff}
+.tile.wide{grid-column:1/-1}
+.tile .lk{position:absolute;top:10px;right:10px;min-height:32px;padding:2px 10px;font-size:12px}
+.tile.locked{outline:1px solid var(--co)}
+.tile .rules{margin:0;padding-left:1.1em;font:400 22px/1.3 var(--serif)}
+.pal3{display:flex;gap:6px}.pal3 i{flex:1;height:54px;border:1px solid rgba(0,0,0,.15)}
+.cGal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.cGal .card{display:grid;gap:10px;align-content:start}
+.cGal img{width:100%;height:170px;object-fit:cover;display:block;border-radius:2px}
+.ph{height:170px;display:grid;place-content:center;border:1px dashed var(--line);font:13px var(--mono);color:var(--mute)}
+/* ledger */
+.lStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:clamp(18px,2.4vw,30px)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.stat b{display:block;font:400 clamp(40px,4.6vw,60px)/1 var(--serif);margin:6px 0}
+.stat .k{font:13px var(--mono);color:var(--mute)}
+.stat .d{font:13px var(--mono)}.up{color:var(--co)}.down{color:var(--hot)}
+.lLay{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,2.4vw,30px);margin-bottom:clamp(18px,2.4vw,30px)}
+.lLay3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,30px)}
+@media(max-width:900px){.lLay,.lLay3{grid-template-columns:minmax(0,1fr)}}
+.heat{display:grid;grid-template-columns:2.4em repeat(16,minmax(0,1fr));gap:3px;font:12px var(--mono);color:var(--mute)}
+.heat i{aspect-ratio:1;border-radius:2px;background:var(--soft);display:block}
+.heat i.today{outline:1px solid var(--hot)}
+.hkey{display:flex;gap:4px;align-items:center;justify-content:flex-end;margin-top:10px;font:12px var(--mono);color:var(--mute)}.hkey i{width:12px;height:12px;border-radius:2px;display:inline-block}
+#lMood button.on{background:var(--co);color:#fff;border-color:var(--co)}
+.moodRow{display:flex;gap:6px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -218,7 +261,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
 </header>
 <nav class="tabs" aria-label="Sections">
   <div class="in"><div class="pill">
-    <a href="#jar" data-n="01">Spark Jar</a><a href="#board" data-n="02">Moodboard</a><a href="#studio" data-n="03">Studio Mode</a><a href="#taste" data-n="04">Taste Map</a><a href="#seed" data-n="05">Sketch-to-Seed</a><a href="#model" data-n="06">Data model</a>
+    <a href="#jar" data-n="01">Spark Jar</a><a href="#board" data-n="02">Moodboard</a><a href="#studio" data-n="03">Studio Mode</a><a href="#garden" data-n="04">Version Garden</a><a href="#prompt" data-n="05">Constraints</a><a href="#ledger" data-n="06">Ledger</a><a href="#taste" data-n="07">Taste Map</a><a href="#seed" data-n="08">Sketch-to-Seed</a><a href="#model" data-n="09">Data model</a>
   </div></div>
 </nav>
 
@@ -277,6 +320,8 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
           <label for="leaveNote"><h3>Where are you leaving off?</h3></label>
           <p class="mute small" style="margin:6px 0">One line for future you. It greets you next time you open this project.</p>
           <textarea id="leaveNote" rows="3"></textarea>
+          <div class="small mute" style="margin-top:10px">How did it feel?</div><div class="moodRow" id="leaveMood" style="margin-top:6px"></div>
+          <label class="row small" style="margin-top:10px"><input type="checkbox" id="leaveVer" checked> Also save this as a version in the Version Garden</label>
           <div class="row" style="margin-top:8px"><button class="pri" type="submit">Save snapshot</button><button type="button" id="leaveSkip">Skip</button></div>
         </form>
         <div class="card lift"><h3>Ambient sound</h3>
@@ -287,6 +332,60 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
       </div>
     </div>
     <div class="card noFocus" style="margin-top:clamp(20px,3vw,36px)"><h3>Board</h3><div class="strip" id="stBoard" style="margin-top:14px"></div></div>
+  </section>
+
+  <!-- VERSION GARDEN -->
+  <section class="view" id="v-garden" hidden>
+    <div class="jarHead"><div><h2 id="gTitle">Version Garden</h2><div class="mute small lead">Every iteration of a project as a branching tree. Branch from any version to try another direction without losing the first.</div></div>
+      <div class="row"><button type="button" id="gSnap">Snapshot the moodboard</button></div></div>
+    <div class="gLay">
+      <div class="card gTree"><div class="gWrap"><svg id="gSvg" role="img" aria-label="Version tree"></svg></div></div>
+      <div style="display:grid;gap:clamp(18px,2.4vw,26px);align-content:start">
+        <div class="card" id="gDetail"></div>
+        <form class="card" id="gForm" style="display:grid;gap:10px">
+          <h3>New version</h3>
+          <input type="text" id="gName" placeholder="What changed? For example: cover v2, tighter type" maxlength="80" aria-label="Version title">
+          <textarea id="gNote" rows="3" placeholder="Notes for future you" aria-label="Version notes"></textarea>
+          <div class="row"><label class="btn" for="gFile">Attach image</label><input type="file" id="gFile" accept="image/*"><span id="gAtt" class="small mute"></span></div>
+          <div class="small mute" id="gParent"></div>
+          <div class="row"><button class="pri" type="submit">Save version</button></div>
+        </form>
+      </div>
+    </div>
+    <div id="gCompare"></div>
+  </section>
+
+  <!-- CONSTRAINT ENGINE -->
+  <section class="view" id="v-prompt" hidden>
+    <div class="jarHead"><div><h2>Constraint Engine</h2><div class="mute small lead">Roll a brief with limits built in. Lock the parts you like, reroll the rest, then start a project from it.</div></div></div>
+    <div class="cLay">
+      <div class="cDeck" id="cDeck"></div>
+      <div class="card" style="display:grid;gap:12px;align-content:start">
+        <h3>Controls</h3>
+        <label for="cRules" class="small mute">Number of rules: <span id="cRulesN">2</span></label><input type="range" id="cRules" min="1" max="3" value="2">
+        <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cJar" checked style="margin-top:5px"> Seed the brief from my Spark Jar</label>
+        <div class="row"><button class="pri" type="button" id="cRoll">Roll</button><button type="button" id="cStart">Start a project from this</button></div>
+      </div>
+    </div>
+    <div class="jarHead" style="margin-top:clamp(36px,5vw,64px)"><div><h2>Gallery</h2><div class="mute small lead">What came out of each brief. It lives on your account for now; a shared gallery arrives with the social stage.</div></div></div>
+    <input type="file" id="cFile" accept="image/*">
+    <div class="cGal" id="cGal"></div>
+  </section>
+
+  <!-- CREATIVE LEDGER -->
+  <section class="view" id="v-ledger" hidden>
+    <div class="jarHead"><div><h2 id="lHead">Creative Ledger</h2><div class="mute small lead" id="lSub">Your making habits, read from sessions, sparks and versions.</div></div>
+      <div><div class="small mute" style="margin-bottom:6px">How do you feel about your work today?</div><div class="row" id="lMood"></div></div></div>
+    <div class="lStats" id="lStats"></div>
+    <div class="lLay">
+      <div class="card"><h3>Last 16 weeks</h3><div id="lHeat" style="margin-top:14px"></div></div>
+      <div class="card"><h3>Mood and making</h3><div id="lMoodC" style="margin-top:10px"></div></div>
+    </div>
+    <div class="lLay3">
+      <div class="card"><h3>By weekday</h3><div id="lDow" class="bars" style="margin-top:12px"></div></div>
+      <div class="card"><h3>By time of day</h3><div id="lTod" class="bars" style="margin-top:12px"></div></div>
+      <div class="card"><h3>By project</h3><div id="lProj" class="bars" style="margin-top:12px"></div></div>
+    </div>
   </section>
 
   <!-- TASTE MAP -->
@@ -337,21 +436,26 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
       <div class="card">
         <h2>One project, many lenses</h2>
         <p>Everything in the studio is an item with a <code>kind</code> and an optional <code>projectId</code>. Each feature is a lens over the same items, so later stages add new kinds without touching the old ones.</p>
-<pre>Project   { id, kind:"project", name, color, createdAt }
+<pre>Project   { id, kind:"project", name, color, constraint?, createdAt }
 Spark     { id, kind:"spark", projectId|null, type:"text|link|image|audio",
             text, url, img, palette, audio, name, seen, lastSeen, archived }
 BoardItem { id, kind:"board", projectId, img, palette[{hex,share,name}],
             stats{s,v,contrast,warm,edge}, keywords[], name }
-Session   { id, kind:"session", projectId, start, minutes, note }
+Session   { id, kind:"session", projectId, start, minutes, note, mood 1..5? }
+Version   { id, kind:"version", projectId, parentId|null, title, note,
+            img, palette, sessionId? }
+Prompt    { id, kind:"prompt", projectId, constraint{medium, seed,
+            palette[3], time, rules[]}, img, done }
+Mood      { id, kind:"mood", value 1..5, createdAt }
 Reference { id, kind:"ref", img, f[ ] (feature vector), palette, rating -2..2|null }
 SeedMap   { id, kind:"map", projectId, title, nodes[{id,parent,label,crop}] }
 Meta      { id:"meta-themes", kind:"meta", groups{sparkId: theme}, at }</pre>
         <h3 style="margin-top:18px">Where later stages plug in</h3>
         <ul>
-          <li><b>Version Garden</b> adds <code>Version { projectId, parentId, img|text, note }</code>; Studio sessions link to the version they produced.</li>
-          <li><b>Constraint Engine</b> adds <code>Prompt</code> items that create a Project with a constraint attached.</li>
-          <li><b>Creative Ledger</b> reads Sessions and Sparks; no new storage needed.</li>
-          <li><b>Social</b> features share Versions under a shared collection with read rules.</li>
+          <li><b>Version Garden</b> stores <code>Version</code> items linked by <code>parentId</code>; a Studio session can save one.</li>
+          <li><b>Constraint Engine</b> stores a <code>Prompt</code> and starts a Project carrying the constraint.</li>
+          <li><b>Creative Ledger</b> reads Sessions, Sparks, Versions and Mood logs.</li>
+          <li><b>Social</b> (next) will share Versions and Prompt results through a shared collection with read rules.</li>
         </ul>
         <div class="row" style="margin-top:12px"><button type="button" id="copyJson">Copy all data as JSON</button><button type="button" id="loadSample">Load sample studio</button><button type="button" id="clearSample">Remove sample data</button></div>
         <div id="counts" style="margin-top:14px"></div>
@@ -676,7 +780,7 @@ $('#tGo').onclick=()=>{if(T.run){stopT();drawT();return}if(!curProj()){toast('Pi
 $('#tEnd').onclick=()=>{if(!T.start){toast('Start a session first');return}stopT();finish()};
 $('#durs').onclick=e=>{const d=+e.target.dataset.d;if(!d||T.run)return;T.dur=T.left=d*60;T.start=0;$$('#durs button').forEach(b=>b.classList.toggle('on',b===e.target));drawT()};
 function finish(){$('#leaveForm').hidden=false;$('#leaveNote').focus();drawT()}
-function saveSession(note){const p=curProj(),mins=Math.max(1,Math.round((T.dur-T.left)/60));if(p&&T.start)put({id:uid(),kind:'session',projectId:p.id,start:T.start,minutes:mins,note:note||''});T.start=0;T.left=T.dur;$('#leaveForm').hidden=true;$('#leaveNote').value='';drawT()}
+function saveSession(note){const p=curProj(),mins=Math.max(1,Math.round((T.dur-T.left)/60));if(p&&T.start){const sid=uid();put({id:sid,kind:'session',projectId:p.id,start:T.start,minutes:mins,note:note||'',mood:leaveMood||null},1);if($('#leaveVer').checked&&note)addVersion({title:note.split(/[.!?\n]/)[0].slice(0,60),note,sessionId:sid});render()}leaveMood=0;$$('#leaveMood button').forEach(b=>b.classList.remove('on'));T.start=0;T.left=T.dur;$('#leaveForm').hidden=true;$('#leaveNote').value='';drawT()}
 $('#leaveForm').onsubmit=e=>{e.preventDefault();saveSession($('#leaveNote').value.trim());toast('Snapshot saved')};
 $('#leaveSkip').onclick=()=>saveSession('');
 $('#focusBtn').onclick=()=>{const on=document.body.classList.toggle('focus');$('#focusBtn').textContent=on?'Leave focus':'Focus mode';try{if(on)document.documentElement.requestFullscreen().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
@@ -893,8 +997,153 @@ $('#kEd').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k||!MM)ret
 $('#kTitle').oninput=e=>{if(MM){MM.title=e.target.value||'Untitled map';saveMap()}};
 $('#kMaps').onchange=e=>{const m=S.items.get(e.target.value);if(m){MM=JSON.parse(JSON.stringify(m));mSel=null;rSeed()}};
 
+/* ---------------- VERSION GARDEN ---------------- */
+let gSel=null,gCmp=null,gImg=null,gBranch=null;
+const LC=['#161616','#2b2bff','#ff3b1f','#6c6c68','#7c7cff'];
+const fdate=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
+function vList(p){return p?items('version',p.id).sort((a,b)=>a.createdAt-b.createdAt):[]}
+function vTree(list){
+  const byId=new Map(list.map(v=>[v.id,v])),kids=new Map();
+  list.forEach(v=>{const p=v.parentId&&byId.has(v.parentId)?v.parentId:null;if(!kids.has(p))kids.set(p,[]);kids.get(p).push(v)});
+  const lane=new Map();let next=0;
+  const walk=(v,l)=>{lane.set(v.id,l);(kids.get(v.id)||[]).forEach((c,i)=>walk(c,i===0?l:next++))};
+  (kids.get(null)||[]).forEach(r=>walk(r,next++));
+  return{lane,lanes:Math.max(1,next),byId,kids};
+}
+const vHead=list=>list[list.length-1]||null;
+function drawGarden(){
+  const p=curProj(),svg=$('#gSvg'),list=vList(p),cw=($('.gWrap')||{}).clientWidth||600;
+  if(!list.length){svg.setAttribute('width',cw);svg.setAttribute('height',200);svg.setAttribute('viewBox',`0 0 ${cw} 200`);svg.innerHTML=`<text x="${cw/2}" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#6c6c68">${p?'No versions yet. Save the first one on the right.':'Pick or create a project first.'}</text>`;return}
+  const{lane,lanes,byId}=vTree(list),n=list.length,LX=30,RY=72,ox=28,oy=40,lab=ox+(lanes-1)*LX+28,H=oy*2+(n-1)*RY,W=Math.max(cw,lab+360);
+  const pos=new Map(list.map((v,i)=>[v.id,[ox+lane.get(v.id)*LX,oy+(n-1-i)*RY]]));
+  svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const col=v=>LC[lane.get(v.id)%LC.length];
+  const edges=list.filter(v=>v.parentId&&byId.has(v.parentId)).map(v=>{const[x1,y1]=pos.get(v.parentId),[x2,y2]=pos.get(v.id);return`<path d="M${x1} ${y1} C${x1} ${y1-RY*.7} ${x2} ${y2+RY*.7} ${x2} ${y2}" fill="none" stroke="${col(v)}" stroke-width="1.4" opacity=".8"/>`}).join('');
+  const head=vHead(list);
+  const nodes=list.map(v=>{const[x,y]=pos.get(v.id),c=col(v),sel=v.id===gSel,cmp=v.id===gCmp,tx=lab+(v.img?58:0);
+    return`<g data-v="${esc(v.id)}"><line x1="${x+9}" y1="${y}" x2="${lab-6}" y2="${y}" stroke="${c}" stroke-opacity=".18" stroke-dasharray="2 3"/>${cmp?`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#ff3b1f" stroke-width="1.4"/>`:''}<circle cx="${x}" cy="${y}" r="${sel?8:6}" fill="${sel?c:'#f6f6f3'}" stroke="${c}" stroke-width="1.6"/>${v.img?`<image href="${esc(v.img)}" x="${lab}" y="${y-20}" width="50" height="40" preserveAspectRatio="xMidYMid slice"/>`:''}<text x="${tx}" y="${y-2}" font-family="Instrument Serif,serif" font-size="20" fill="#161616">${esc(v.title.length>40?v.title.slice(0,39)+'…':v.title)}</text><text x="${tx}" y="${y+16}" font-family="JetBrains Mono,monospace" font-size="12" fill="#6c6c68">${esc(fdate(v.createdAt))}${v.id===head.id?' · latest':''}${v.sessionId?' · from a session':''}</text><rect x="0" y="${y-RY/2}" width="${W}" height="${RY}" fill="transparent"/></g>`}).join('');
+  svg.innerHTML=edges+nodes;
+}
+function lineage(v,byId){const a=[];let c=v;while(c&&c.parentId&&byId.has(c.parentId)&&a.length<50){c=byId.get(c.parentId);a.push(c)}return a}
+function vCard(v,byId){const up=lineage(v,byId);return`${v.img?`<img src="${esc(v.img)}" alt="">`:''}${v.palette?`<div class="sw" style="margin-top:8px">${v.palette.map(c=>`<i style="background:${esc(c.hex)};flex:${c.share}"></i>`).join('')}</div>`:''}<h3 style="margin-top:12px">${esc(v.title)}</h3><div class="small mute mono">${esc(fdate(v.createdAt))} · ${up.length?`${up.length} step${up.length>1?'s':''} from the root, grew from “${esc(up[0].title)}”`:'root version'}</div>${v.note?`<p style="margin:10px 0 0">${esc(v.note)}</p>`:''}`}
+function rGarden(){
+  const p=curProj(),list=vList(p),{byId,kids}=vTree(list);
+  $('#gTitle').textContent=p?p.name+' versions':'Version Garden';
+  if(gSel&&!byId.has(gSel))gSel=null;if(gCmp&&!byId.has(gCmp))gCmp=null;
+  const head=vHead(list);if(!gSel&&head)gSel=head.id;
+  drawGarden();
+  const v=byId.get(gSel);
+  $('#gDetail').innerHTML=v?vCard(v,byId)+`<div class="row" style="margin-top:14px"><button type="button" class="sm" data-g="branch">Branch from here</button><select data-g="cmp" aria-label="Compare with"><option value="">Compare with…</option>${list.filter(x=>x.id!==v.id).map(x=>`<option value="${esc(x.id)}"${x.id===gCmp?' selected':''}>${esc(x.title)}</option>`).join('')}</select><button type="button" class="sm" data-g="del">Delete</button></div>`:`<h3>No version selected</h3><p class="mute" style="margin:6px 0 0">Versions you save, from here or at the end of a Studio session, grow into a tree.</p>`;
+  const par=gBranch==='root'?null:gBranch?byId.get(gBranch):head;
+  $('#gParent').innerHTML=!p?'Create a project first.':par?`Grows from “${esc(par.title)}”. <button type="button" class="sm" data-g="root">Start a separate root instead</button>`:'Starts a new root.'+(head?` <button type="button" class="sm" data-g="latest">Grow from the latest instead</button>`:'');
+  $('#gAtt').textContent=gImg?'Image attached':'';
+  const c=gCmp&&byId.get(gCmp);
+  if(v&&c){const[a,b]=[v,c].sort((x,y)=>x.createdAt-y.createdAt),gap=Math.round((b.createdAt-a.createdAt)/36e5),btw=list.filter(x=>x.createdAt>a.createdAt&&x.createdAt<b.createdAt).length;
+    $('#gCompare').innerHTML=`<div class="jarHead" style="margin-top:clamp(28px,4vw,48px)"><div><h2>Side by side</h2><div class="small mute mono">${gap<48?gap+' hours':Math.round(gap/24)+' days'} apart, ${btw} version${btw===1?'':'s'} in between</div></div><button type="button" class="sm" data-g="uncmp">Close</button></div><div class="cmp"><div class="card">${vCard(a,byId)}</div><div class="card">${vCard(b,byId)}</div></div>`}
+  else $('#gCompare').innerHTML='';
+}
+function gAct(e){const t=e.target.closest('[data-g]');if(!t)return;const a=t.dataset.g;
+  if(a==='cmp'&&e.type==='change'){gCmp=t.value||null;rGarden();return}if(e.type!=='click'||a==='cmp')return;
+  if(a==='branch'){gBranch=gSel;rGarden();$('#gName').focus()}
+  if(a==='root'){gBranch='root';rGarden()}
+  if(a==='latest'){gBranch=null;rGarden()}
+  if(a==='uncmp'){gCmp=null;rGarden()}
+  if(a==='del'){const v=S.items.get(gSel);if(!v)return;items('version',v.projectId).filter(x=>x.parentId===v.id).forEach(x=>put({...x,parentId:v.parentId||null},1));gSel=null;del(v.id);toast('Version deleted; its children now grow from its parent')}
+}
+['click','change'].forEach(ev=>{$('#gDetail').addEventListener(ev,gAct);$('#gParent').addEventListener(ev,gAct);$('#gCompare').addEventListener(ev,gAct)});
+$('#gSvg').onclick=e=>{const g=e.target.closest('[data-v]');if(g){gSel=g.dataset.v;rGarden()}};
+$('#gFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{gImg=thumb(await loadImg(f),480)}catch(err){toast(err.message)}rGarden()};
+function addVersion(o){const p=curProj();if(!p)return null;const list=vList(p);const par=o.parentId!==undefined?o.parentId:gBranch==='root'?null:gBranch||(vHead(list)||{}).id||null;const v={id:uid(),kind:'version',projectId:p.id,parentId:par,title:o.title||'Untitled version',note:o.note||'',img:o.img||null,palette:o.palette||null,sessionId:o.sessionId||null};put(v,1);gSel=v.id;gBranch=null;return v}
+$('#gForm').onsubmit=e=>{e.preventDefault();if(!curProj()){toast('Create a project first');return}const t=$('#gName').value.trim();if(!t&&!gImg){toast('Give the version a title');$('#gName').focus();return}addVersion({title:t||'Image version',note:$('#gNote').value.trim(),img:gImg});gImg=null;$('#gName').value='';$('#gNote').value='';render();toast('Version saved')};
+$('#gSnap').onclick=async()=>{const p=curProj();if(!p){toast('Create a project first');return}const bi=items('board',p.id).slice(0,4);if(!bi.length){toast('This project has no board images yet');return}
+  const c=document.createElement('canvas');c.width=480;c.height=360;const g=c.getContext('2d');g.fillStyle='#e8e8e5';g.fillRect(0,0,480,360);
+  const ims=await Promise.all(bi.map(b=>loadImg(b.img)));ims.forEach((im,i)=>{const[w,h]=dims(im),x=(i%2)*240,y=Math.floor(i/2)*180,s=Math.max(240/w,180/h);g.save();g.beginPath();g.rect(x+2,y+2,236,176);g.clip();g.drawImage(im,x+120-w*s/2,y+90-h*s/2,w*s,h*s);g.restore()});
+  addVersion({title:'Moodboard snapshot',note:bi.length+' images and the board palette',img:c.toDataURL('image/jpeg',.8),palette:boardSummary(items('board',p.id)).pal});render();toast('Snapshot saved as a version')};
+
+/* ---------------- CONSTRAINT ENGINE ---------------- */
+const POOL={
+  medium:['A one-page zine spread','A three-colour poster','A 60-second sound piece','A photo series of five','A single-line drawing','A typographic poster','A collage from found paper','A 32×32 pixel piece','A short poem','A cover for an imaginary record','A 10-frame flipbook','A map of somewhere that does not exist'],
+  rules:['Only straight lines','No more than three colours','Use only found images','Include one deliberate mistake','Finish it in one sitting','Work with your other hand','Typography only, no images','Nothing may be symmetrical','Everything sits on a 5×5 grid','It must fit on a postcard','Use one tool only','Start from the edges, not the centre','Leave half the space empty','Repeat one element at least nine times'],
+  time:[15,25,30,45,60,90],
+  words:['tide','static','orchard','signal','dust','lantern','echo','threshold','migration','glass','harbour','fever','ladder','orbit','moss','relay','salt','margin','neon','silence']};
+const pick=(a,r)=>a[Math.floor(r()*a.length)];
+let CE=pref.get('ce',null),cLocks=new Set(pref.get('ceLocks',[]));
+function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return hex([f(0)*255,f(8)*255,f(4)*255])}
+function rollCE(){
+  const r=Math.random,old=CE||{},n=+$('#cRules').value,nc={...old};
+  if(!cLocks.has('medium')||!old.medium)nc.medium=pick(POOL.medium,r);
+  if(!cLocks.has('time')||!old.time)nc.time=pick(POOL.time,r);
+  if(!cLocks.has('seed')||!old.seed){const sp=items('spark').filter(s=>s.text&&!s.archived);if($('#cJar').checked&&sp.length){const s=pick(sp,r),w=tokens({text:s.text}).filter(x=>x.length>3);nc.seed=(w.length?[...new Set(w)].sort(()=>r()-.5).slice(0,2).join(' + '):s.text.slice(0,30));nc.seedFrom=s.id}else{nc.seed=pick(POOL.words,r)+' + '+pick(POOL.words,r);nc.seedFrom=null}}
+  if(!cLocks.has('palette')||!old.palette){const bs=items('board');if(bs.length&&r()<.5){nc.palette=pick(bs,r).palette.slice(0,3).map(c=>c.hex);nc.palFrom='board'}else{const h=Math.floor(r()*360),sch=pick([[0,30,60],[0,120,240],[0,180,200],[0,150,210]],r);nc.palette=sch.map((d,i)=>hsl2hex((h+d)%360,45+r()*45,[30,55,78][i]));nc.palFrom='generated'}}
+  if(!cLocks.has('rules')||!old.rules||old.rules.length!==n){const a=[...POOL.rules].sort(()=>r()-.5);nc.rules=a.slice(0,n)}
+  CE=nc;pref.set('ce',CE);rPrompt();
+}
+function rPrompt(){
+  $('#cRulesN').textContent=$('#cRules').value;
+  if(!CE){rollCE();return}
+  const lk=k=>`<button type="button" class="lk${cLocks.has(k)?' on':''}" data-lock="${k}" aria-pressed="${cLocks.has(k)}">${cLocks.has(k)?'Locked':'Lock'}</button>`;
+  const T2=(k,label,body,cls='')=>`<div class="tile ${cls}${cLocks.has(k)?' locked':''}"><span class="k">${label}</span>${lk(k)}${body}</div>`;
+  $('#cDeck').innerHTML=T2('medium','Make',`<div class="v">${esc(CE.medium)}</div>`,'wide')+T2('seed','About',`<div class="v">${esc(CE.seed)}</div><span class="k">${CE.seedFrom?'from your Spark Jar':'random words'}</span>`,'scr')+T2('palette','In these colours',`<div class="pal3">${CE.palette.map(c=>`<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')}</div><span class="k">${esc(CE.palette.join('  '))}</span>`)+T2('time','Time limit',`<div class="v">${CE.time} min</div>`)+T2('rules','Rules',`<ol class="rules">${CE.rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`,'wide');
+  const pr=items('prompt');
+  $('#cGal').innerHTML=pr.length?pr.map(q=>{const p=S.items.get(q.projectId),c=q.constraint;return`<div class="card">${q.img?`<img src="${esc(q.img)}" alt="">`:`<div class="ph">No result yet</div>`}<div><h3>${esc(c.medium)}</h3><div class="small mute mono">about ${esc(c.seed)} · ${c.time} min</div></div><div class="pal3" style="height:14px">${c.palette.map(h=>`<i style="background:${esc(h)};height:14px"></i>`).join('')}</div><div class="small">${c.rules.map(esc).join(' · ')}</div><div class="row"><button type="button" class="sm" data-c="img" data-id="${esc(q.id)}">${q.img?'Replace result':'Add result'}</button>${p?`<button type="button" class="sm" data-c="open" data-id="${esc(q.id)}">Open project</button>`:''}<button type="button" class="sm" data-c="del" data-id="${esc(q.id)}">Delete</button></div></div>`}).join(''):`<div class="card empty" style="grid-column:1/-1"><h2>Nothing here yet</h2><p class="mute">Start a project from a brief, then add what you made.</p></div>`;
+}
+$('#cRoll').onclick=rollCE;
+$('#cRules').oninput=()=>{$('#cRulesN').textContent=$('#cRules').value;cLocks.delete('rules');rollCE()};
+$('#cDeck').onclick=e=>{const k=e.target.dataset.lock;if(!k)return;cLocks.has(k)?cLocks.delete(k):cLocks.add(k);pref.set('ceLocks',[...cLocks]);rPrompt()};
+$('#cStart').onclick=()=>{if(!CE)return;const c=JSON.parse(JSON.stringify(CE));const p={id:uid(),kind:'project',name:c.medium.replace(/^An? /,'')+': '+c.seed,color:c.palette[0],constraint:c};put(p,1);put({id:uid(),kind:'prompt',projectId:p.id,constraint:c,img:null,done:false},1);setPid(p.id);
+  if(!T.run&&c.time<=90){T.dur=T.left=c.time*60;T.start=0;$$('#durs button').forEach(b=>b.classList.remove('on'))}location.hash='studio';toast('Project started with a '+c.time+' minute timer')};
+let cTarget=null;
+$('#cGal').onclick=e=>{const t=e.target.closest('[data-c]');if(!t)return;const q=S.items.get(t.dataset.id);if(!q)return;const a=t.dataset.c;
+  if(a==='img'){cTarget=q.id;$('#cFile').click()}if(a==='open'){setPid(q.projectId);location.hash='studio'}if(a==='del')del(q.id)};
+$('#cFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';const q=cTarget&&S.items.get(cTarget);if(!f||!q)return;try{const im=await loadImg(f);put({...q,img:thumb(im,480),done:true});toast('Result added to the gallery')}catch(err){toast(err.message)}};
+
+/* ---------------- CREATIVE LEDGER ---------------- */
+const MOODS=['Rough','Meh','Okay','Good','Great'];
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const hm=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+(m%60)+'m':'');
+function rLedger(){
+  const ses=items('session'),sp=items('spark'),vs=items('version'),moods=items('mood'),now=Date.now(),t0=dayStart(now);
+  const mins=new Map(),act=new Set(),md=new Map();
+  ses.forEach(s=>{const k=dkey(s.start);mins.set(k,(mins.get(k)||0)+s.minutes);act.add(k);if(s.mood){if(!md.has(k))md.set(k,[]);md.get(k).push(s.mood)}});
+  sp.forEach(s=>act.add(dkey(s.createdAt)));vs.forEach(v=>act.add(dkey(v.createdAt)));
+  moods.forEach(m=>{const k=dkey(m.createdAt);if(!md.has(k))md.set(k,[]);md.get(k).push(m.value)});
+  const sumR=(a,b)=>ses.filter(s=>s.start>=t0-a*DAY&&s.start<t0-b*DAY+DAY).reduce((x,s)=>x+s.minutes,0);
+  const wk=sumR(6,0),lw=sumR(13,7);
+  let streak=0,d=t0;if(!act.has(dkey(d)))d-=DAY;while(act.has(dkey(d))&&streak<999){streak++;d-=DAY}
+  const cnt=(a,f)=>a.filter(x=>f(x)>=t0-6*DAY).length;
+  const m14=[];md.forEach((v,k)=>{const[y,mo,da]=k.split('-').map(Number);if(new Date(y,mo-1,da).getTime()>=t0-13*DAY)m14.push(...v)});
+  const avgM=m14.length?m14.reduce((a,b)=>a+b,0)/m14.length:null;
+  const ch=lw?Math.round((wk-lw)/lw*100):null;
+  $('#lStats').innerHTML=[['Made this week',hm(wk),ch==null?'':`<span class="d ${ch>=0?'up':'down'}">${ch>=0?'+':''}${ch}% vs last week</span>`],['Streak',streak+' day'+(streak===1?'':'s'),'<span class="d mute">days with a session, spark or version</span>'],['Sparks this week',cnt(sp,s=>s.createdAt),''],['Versions this week',cnt(vs,v=>v.createdAt),''],['Mood, 14 days',avgM==null?'–':avgM.toFixed(1),avgM==null?'<span class="d mute">log one above</span>':`<span class="d mute">${MOODS[Math.round(avgM)-1]}, out of 5</span>`]].map(([k,v,dd])=>`<div class="stat"><span class="k">${k}</span><b>${v}</b>${dd}</div>`).join('');
+  // heatmap 16 weeks, columns = weeks, rows = Mon..Sun
+  const dow=x=>(new Date(x).getDay()+6)%7,start=t0-dow(t0)*DAY-15*7*DAY;let mx=1;mins.forEach(v=>mx=Math.max(mx,v));
+  const DN=['Mon','','Wed','','Fri','','Sun'];let h='';
+  for(let r=0;r<7;r++){h+=`<span>${DN[r]}</span>`;for(let c=0;c<16;c++){const t=start+(c*7+r)*DAY;const k=dkey(t),v=mins.get(k)||0,fut=t>t0;h+=`<i class="${t===t0?'today':''}" style="${fut?'opacity:.25;':''}${v?`background:rgba(43,43,255,${(.18+.82*v/mx).toFixed(2)})`:''}" title="${esc(new Date(t).toDateString())}: ${v} min"></i>`}}
+  $('#lHeat').innerHTML=`<div class="heat">${h}</div><div class="hkey">less <i style="background:var(--soft)"></i><i style="background:rgba(43,43,255,.35)"></i><i style="background:rgba(43,43,255,.65)"></i><i style="background:#2b2bff"></i> more</div>`;
+  // mood vs minutes
+  const pts=[];md.forEach((v,k)=>pts.push([mins.get(k)||0,v.reduce((a,b)=>a+b,0)/v.length]));
+  const r=pts.length>=4?pearson(pts.map(p=>p[0]),pts.map(p=>p[1])):null,mxm=Math.max(30,...pts.map(p=>p[0]));
+  const W=360,H=200,P=34;
+  $('#lMoodC').innerHTML=pts.length?`<p style="margin:0 0 10px">${r==null?'Log a few more days to see a pattern.':Math.abs(r)<.2?'Your mood and how long you make look unrelated so far.':r>0?`On days you make for longer, you tend to feel better about your work (r = ${r.toFixed(2)}).`:`Longer days tend to feel worse; shorter sessions may suit you (r = ${r.toFixed(2)}).`}</p><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Mood against minutes"><line x1="${P}" y1="${H-P}" x2="${W-8}" y2="${H-P}" stroke="#cfcfca"/><line x1="${P}" y1="8" x2="${P}" y2="${H-P}" stroke="#cfcfca"/>${[1,3,5].map(m=>`<text x="${P-8}" y="${H-P-(m-1)/4*(H-P-12)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#6c6c68">${m}</text>`).join('')}<text x="${W-8}" y="${H-10}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#6c6c68">minutes that day → ${mxm}</text>${pts.map(([x,y])=>`<circle cx="${P+x/mxm*(W-P-12)}" cy="${H-P-(y-1)/4*(H-P-12)}" r="5" fill="#2b2bff" fill-opacity=".7"/>`).join('')}</svg>`:'<p class="mute" style="margin:0">Log your mood above or when you end a Studio session.</p>';
+  // weekday, time of day, project
+  const bars=(rows,el)=>{const m=Math.max(1,...rows.map(x=>x[1]));$(el).innerHTML=rows.map(([k,v])=>`<div class="bar"><b>${esc(k)}</b><span><i style="left:0;width:${v/m*100}%"></i></span><em>${hm(v)}</em></div>`).join('')||'<p class="mute small" style="margin:0">No sessions yet.</p>'};
+  const W7=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((n,i)=>[n,ses.filter(s=>dow(s.start)===i).reduce((a,s)=>a+s.minutes,0)]);bars(ses.length?W7:[],'#lDow');
+  const TOD=[['Night (0–6)',0,6],['Morning (6–12)',6,12],['Afternoon (12–18)',12,18],['Evening (18–24)',18,24]].map(([n,a,b])=>[n,ses.filter(s=>{const h=new Date(s.start).getHours();return h>=a&&h<b}).reduce((x,s)=>x+s.minutes,0)]);bars(ses.length?TOD:[],'#lTod');
+  const byP=new Map();ses.forEach(s=>byP.set(s.projectId,(byP.get(s.projectId)||0)+s.minutes));bars([...byP].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>[(S.items.get(k)||{name:'Deleted project'}).name,v]),'#lProj');
+  const m30=ses.filter(s=>s.start>=t0-29*DAY).reduce((a,s)=>a+s.minutes,0),bd=[...W7].sort((a,b)=>b[1]-a[1])[0],bt=[...TOD].sort((a,b)=>b[1]-a[1])[0];
+  $('#lHead').textContent=ses.length?`${hm(m30)} of making in the last 30 days`:'Creative Ledger';
+  $('#lSub').textContent=ses.length?`You work most on ${bd[0]}s, and most in the ${bt[0].split(' ')[0].toLowerCase()}. Read from your sessions, sparks and versions.`:'Your making habits, read from sessions, sparks and versions. End a Studio session to start the ledger.';
+  const today=moods.find(m=>m.createdAt>=t0);
+  $('#lMood').innerHTML=MOODS.map((n,i)=>`<button type="button" class="sm${today&&today.value===i+1?' on':''}" data-mood="${i+1}">${i+1} ${n}</button>`).join('');
+}
+$('#lMood').onclick=e=>{const v=+e.target.dataset.mood;if(!v)return;const t0=dayStart(Date.now()),ex=items('mood').find(m=>m.createdAt>=t0);put(ex?{...ex,value:v}:{id:uid(),kind:'mood',value:v});toast('Mood logged')};
+let leaveMood=0;
+$('#leaveMood').innerHTML=MOODS.map((n,i)=>`<button type="button" class="sm" data-lm="${i+1}">${n}</button>`).join('');
+$('#leaveMood').onclick=e=>{const v=+e.target.dataset.lm;if(!v)return;leaveMood=leaveMood===v?0:v;$$('#leaveMood button').forEach(b=>b.classList.toggle('on',+b.dataset.lm===leaveMood))};
+
 /* ---------------- MODEL / SAMPLE ---------------- */
-function rModel(){const k=['project','spark','board','session','ref','map'],L={project:'Projects',spark:'Sparks',board:'Board items',session:'Sessions',ref:'References',map:'Seed maps'};
+function rModel(){const k=['project','spark','board','session','version','prompt','mood','ref','map'],L={project:'Projects',spark:'Sparks',board:'Board items',session:'Sessions',version:'Versions',prompt:'Briefs',mood:'Mood logs',ref:'References',map:'Seed maps'};
   $('#counts').innerHTML=`<table><tr><th>Kind</th><th>Items</th></tr>${k.map(x=>`<tr><td>${L[x]}</td><td>${items(x).length}</td></tr>`).join('')}</table>`;
   if(!rModel.tex&&window.katex){rModel.tex=1;$$('.tex').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:!el.dataset.inline,throwOnError:false})}catch(e){el.textContent=el.dataset.tex}})}}
 $('#copyJson').onclick=()=>navigator.clipboard.writeText(JSON.stringify([...S.items.values()],null,1)).then(()=>toast('Copied all data as JSON'),()=>toast('Copy was blocked here'));
@@ -922,6 +1171,20 @@ function loadSample(){
   [['neon',21,p1,'neon street'],['sunset',22,p1,'lantern dusk'],['grid',23,p1,'stall grid'],['mono',24,p1,'concrete'],['ocean',25,p2,'harbour'],['pastel',26,p2,'morning haze'],['forest',27,p2,'dune grass']].forEach(([s,sd,p,n],i)=>{const c=art(s,sd),px=pixels(c),st=stats(px),pal=palette(px);mk({id:uid(),kind:'board',projectId:p.id,img:c.toDataURL('image/jpeg',.8),palette:pal,stats:st,keywords:keywords(st,pal,n),name:n,createdAt:now-(10-i)*DAY})});
   mk({id:uid(),kind:'session',projectId:p1.id,start:now-DAY-3*36e5,minutes:50,note:'Laid out pages 1 to 4. Next: choose the risograph ink pair for the cover.'});
   mk({id:uid(),kind:'session',projectId:p2.id,start:now-3*DAY,minutes:25,note:'Mapped six recording spots. Next: test the dawn recording levels.'});
+  {const r=rng(77);for(let d=2;d<70;d++){if(r()<.45)continue;const p=r()<.6?p1:p2,h=[8,10,14,19,21][Math.floor(r()*5)],m=[25,25,50,50,90][Math.floor(r()*5)];mk({id:uid(),kind:'session',projectId:p.id,start:dayStart(now-d*DAY)+h*36e5+Math.floor(r()*40)*6e4,minutes:m,note:'',mood:Math.max(1,Math.min(5,Math.round(1.6+m/40+r()*1.6)))})}}
+  mk({id:uid(),kind:'mood',value:4,createdAt:now-2*36e5});
+  {const V=(t,n,par,d,img,pal)=>mk({id:uid(),kind:'version',projectId:p1.id,parentId:par?par.id:null,title:t,note:n,img:img||null,palette:pal||null,createdAt:now-d*DAY});
+   const a1=V('First thumbnail sketches','Twelve tiny layouts. Picked the stall-grid idea.',null,14,art('grid',301).toDataURL('image/jpeg',.7));
+   const a2=V('Cover: neon on black','Bold, but the type disappears.',a1,11,art('neon',302).toDataURL('image/jpeg',.7));
+   const a3=V('Cover: dusk gradient','Warmer, reads better at A5.',a2,8,art('sunset',303).toDataURL('image/jpeg',.7));
+   V('Cover: dusk, tighter type','Moved the title up, two inks only.',a3,1,art('sunset',304).toDataURL('image/jpeg',.7));
+   const b1=V('Branch: concrete texture','Trying a grey, photocopied look instead.',a2,7,art('mono',305).toDataURL('image/jpeg',.7));
+   V('Concrete + one red line','Feels closer to the market at night.',b1,4,art('mono',306).toDataURL('image/jpeg',.7));
+   V('Inner spread layout','Pages 1 to 4 set on a 5-column grid.',a1,2)}
+  {const c={medium:'A three-colour poster',seed:'harbour + static',palette:['#1d3dbf','#f2c200','#e8e8e5'],time:45,rules:['Only straight lines','Leave half the space empty']};
+   mk({id:uid(),kind:'prompt',projectId:p2.id,constraint:c,img:art('ocean',401).toDataURL('image/jpeg',.75),done:true,createdAt:now-6*DAY});
+   const c2={medium:'A one-page zine spread',seed:'lantern + signs',palette:['#ff3b1f','#161616','#f4f1e8'],time:30,rules:['Typography only, no images','Finish it in one sitting']};
+   mk({id:uid(),kind:'prompt',projectId:p1.id,constraint:c2,img:null,done:false,createdAt:now-1*DAY})}
   const R={sunset:2,desert:2,grid:1,neon:1,pastel:-1,mono:-2,ocean:0,forest:-1};
   ['sunset','desert','grid','neon','pastel','mono','ocean','forest'].forEach((s,i)=>[0,1].forEach(k=>{const c=art(s,100+i*7+k),px=pixels(c);mk({id:uid(),kind:'ref',img:c.toDataURL('image/jpeg',.75),f:feats(px),palette:palette(px),rating:k===0||i<3?R[s]:null,name:s,createdAt:now-(30-i*2-k)*36e5})}));
   const nodes=outlineToNodes('Night market zine\n  Look\n    neon on wet asphalt\n    hand-painted signs\n  Print\n    risograph, two inks\n    A5 fold-out\n  Content\n    stall interviews\n    recipes\n    map of the market');
@@ -930,8 +1193,8 @@ function loadSample(){
 }
 
 /* ---------------- router ---------------- */
-const VIEWS=['jar','board','studio','taste','seed','model'];let view='jar';
-function render(){renderHead();({jar:rJar,board:rBoard,studio:rStudio,taste:rTaste,seed:rSeed,model:rModel})[view]()}
+const VIEWS=['jar','board','studio','garden','prompt','ledger','taste','seed','model'];let view='jar';
+function render(){renderHead();({jar:rJar,board:rBoard,studio:rStudio,garden:rGarden,prompt:rPrompt,ledger:rLedger,taste:rTaste,seed:rSeed,model:rModel})[view]()}
 function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'jar';$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
 addEventListener('hashchange',route);
 route();connect();

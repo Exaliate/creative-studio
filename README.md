@@ -20,7 +20,10 @@ Run locally, data is saved in the browser's `localStorage`. Inside the Claude ar
 | --- | --- |
 | **Spark Jar** | Capture text, links, images and audio files. Sparks are grouped into themes once a day; sparks older than three days resurface. |
 | **Moodboard** | Each image is read for a 5-colour palette, mood keywords and a font pairing. Copy the board palette as CSS variables. |
-| **Studio Mode** | 25/50/90 minute timer, ambient sound (brown noise, rain, drone, generated with Web Audio), focus mode and a "where I left off" note. |
+| **Studio Mode** | 25/50/90 minute timer, ambient sound (brown noise, rain, drone, generated with Web Audio), focus mode and a "where I left off" note. Ending a session logs your mood and can save a version. |
+| **Version Garden** | Each project's iterations as a branching tree (git-style lanes). Branch from any version, snapshot the moodboard, compare two versions side by side. |
+| **Constraints** | Rolls a brief (medium, theme seeded from your Spark Jar, 3-colour palette, time limit, 1–3 rules). Lock parts, reroll the rest, start a project with the timer preset, then add the result to a gallery. |
+| **Ledger** | Minutes this week, streak, sparks and versions, 16-week heatmap, mood against minutes (Pearson r), and breakdowns by weekday, time of day and project. |
 | **Taste Map** | Rate reference images; a t-SNE (or PCA) map places similar images together, predicts ratings for unrated ones and reports what you lean towards. |
 | **Sketch-to-Seed** | Turn a notebook photo into an editable mind map (line detection + indent levels), or build one from a typed outline. |
 | **Data model** | Shared schema, JSON export, sample data and the maths below. |
@@ -30,16 +33,19 @@ Run locally, data is saved in the browser's `localStorage`. Inside the Claude ar
 Every item has a `kind` and an optional `projectId`.
 
 ```
-Project   { id, kind:"project", name, color, createdAt }
+Project   { id, kind:"project", name, color, constraint?, createdAt }
 Spark     { id, kind:"spark", projectId|null, type:"text|link|image|audio", text, url, img, palette, audio, name, seen, lastSeen, archived }
 BoardItem { id, kind:"board", projectId, img, palette[{hex,share,name}], stats{s,v,contrast,warm,edge}, keywords[], name }
-Session   { id, kind:"session", projectId, start, minutes, note }
+Session   { id, kind:"session", projectId, start, minutes, note, mood? }
+Version   { id, kind:"version", projectId, parentId|null, title, note, img, palette, sessionId? }
+Prompt    { id, kind:"prompt", projectId, constraint{medium, seed, palette[3], time, rules[]}, img, done }
+Mood      { id, kind:"mood", value 1..5, createdAt }
 Reference { id, kind:"ref", img, f[] (feature vector), palette, rating -2..2|null }
 SeedMap   { id, kind:"map", projectId, title, nodes[{id,parent,label,crop}] }
 Meta      { id:"meta-themes", kind:"meta", groups{sparkId: theme}, at }
 ```
 
-Later stages add kinds rather than change these: `Version` (Version Garden), `Prompt` (Constraint Engine); Creative Ledger reads Sessions and Sparks.
+Each stage added kinds rather than changing old ones. The social stage will share `Version` and `Prompt` results through a shared collection.
 
 ## How the ML works
 
@@ -70,7 +76,7 @@ $$\hat r_u=\frac{\sum_j w_{uj}\,r_j}{\sum_j w_{uj}},\qquad w_{uj}=\exp\Bigl(-\fr
 ## Roadmap
 
 1. ✅ Core: Spark Jar, Moodboard, Studio Mode
-2. Version Garden
-3. Constraint Engine, Creative Ledger
+2. ✅ Version Garden
+3. ✅ Constraint Engine, Creative Ledger
 4. Social: Critique Circles, Co-Studio, Collab Swap
 5. ✅ ML add-ons: Taste Map, Sketch-to-Seed (candidate upgrade: Python backend with CLIP embeddings + UMAP)
