@@ -304,6 +304,43 @@ nav.tabs{position:sticky}
 .mkSide[hidden]{display:none}
 .mkSide .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
 .mkSide .it img{width:56px;height:42px;object-fit:cover;border-radius:2px}
+/* ---- polish: palette, night studio, transitions ---- */
+.btn.icon{padding:8px 12px;font-size:12px}
+.kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--solid);color:var(--ink)}
+.cmdk{position:fixed;inset:0;z-index:50;background:rgba(20,20,22,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:start center;padding-top:14vh;animation:fadeIn .16s ease}
+.cmdk[hidden]{display:none}
+.cmdkBox{width:min(620px,92vw);background:var(--solid);color:var(--ink);border:1px solid var(--ink);border-radius:12px;box-shadow:0 40px 90px -40px rgba(0,0,0,.55),0 2px 0 rgba(255,255,255,.4) inset;overflow:hidden;animation:popIn .22s cubic-bezier(.2,.8,.2,1)}
+.cmdkBox input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 20px;font-size:18px;background:transparent;outline:none;color:var(--ink)}
+#cmdkList{list-style:none;margin:0;padding:6px;max-height:min(52vh,420px);overflow:auto}
+#cmdkList li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border-radius:8px;cursor:pointer}
+#cmdkList li .g{font:11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+#cmdkList li[aria-selected=true]{background:var(--co);color:#fff}#cmdkList li[aria-selected=true] .g{color:rgba(255,255,255,.75)}
+#cmdkList li.empty{color:var(--mute);cursor:default}
+.cmdkFoot{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);color:var(--mute)}
+@keyframes fadeIn{from{opacity:0}}@keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+::view-transition-old(root){animation:vtOut .18s ease both}::view-transition-new(root){animation:vtIn .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vtOut{to{opacity:0}}@keyframes vtIn{from{opacity:0;transform:translateY(6px)}}
+html{transition:background-color .4s ease}
+/* night studio */
+html.night{color-scheme:dark;--bg:#0f0f12;--panel:rgba(24,24,30,.86);--solid:#17171c;--ink:#ececf1;--mute:#8d8d99;--line:#2c2c36;--soft:#22222a;--co:#6e6eff;--co2:#6e6eff;--hi:#8a8aff;--sh:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -30px rgba(0,0,0,.8)}
+html.night body::after{mix-blend-mode:screen;opacity:.07}
+html.night nav.tabs{background:rgba(15,15,18,.82)}
+html.night .cap textarea,html.night .mkView,html.night .mmWrap,html.night .gWrap{background-color:#131318}
+html.night .mkView{background-image:radial-gradient(#2e2e38 1px,transparent 1px)}
+html.night .mmWrap,html.night .gWrap{background-image:radial-gradient(#2e2e38 1px,transparent 1px)}
+html.night .mki.n,html.night .pick .grid button,html.night .pick .grid button.done::after{background:#1d1d24}
+html.night .mkZoom{background:rgba(23,23,28,.9)}
+html.night .card{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -40px rgba(0,0,0,.8)}
+html.night .clock{background:linear-gradient(180deg,#24242b,#1a1a20);border-color:#33333d;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 70px -44px rgba(0,0,0,.9)}
+html.night .clock button{border-color:#3a3a44;background:linear-gradient(#2a2a32,#202027);color:var(--ink);box-shadow:0 2px 0 #0b0b0e}
+html.night .clock button:hover{background:#30303a}
+html.night .clock button.on{background:var(--ink);color:#111}
+html.night h1,html.night h2,html.night h3{text-shadow:0 0 24px rgba(110,110,255,.12),0 8px 24px rgba(0,0,0,.5)}
+html.night body,html.night p,html.night li,html.night button,html.night .btn,html.night nav.tabs a,html.night .mono,html.night #mode{text-shadow:none}
+html.night .brand svg circle,html.night .brand svg path{stroke:var(--ink)}
+html.night .cmdk{background:rgba(0,0,0,.5)}
+html.night img{filter:brightness(.94)}
+html.night #mkInk path[stroke="#161616"]{stroke:#ececf1}html.night .swb[data-c="#161616"]{background:#ececf1!important}html.night .mki[style*="color:#161616"]{color:#ececf1!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -319,6 +356,8 @@ nav.tabs{position:sticky}
       <label for="pSel">Project</label>
       <select id="pSel"></select>
       <button class="btn" id="pNew" type="button">New project</button>
+      <button class="btn icon" id="themeBtn" type="button" aria-pressed="false" title="Night studio">Night</button>
+      <button class="btn icon" id="cmdBtn" type="button" title="Search and commands"><span class="kbd">⌘K</span></button>
     </div>
     <div id="mode">Loading your studio…</div>
     <div id="acct" class="acct" hidden></div>
@@ -621,6 +660,13 @@ Meta      { id:"meta-themes", kind:"meta", groups{sparkId: theme}, at }</pre>
 </div></main>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdkBox" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <input id="cmdkIn" type="text" placeholder="Type a command, a tab or a project…" autocomplete="off" spellcheck="false" aria-controls="cmdkList">
+    <ul id="cmdkList" role="listbox"></ul>
+    <div class="cmdkFoot mono small"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">↵</span> run</span><span><span class="kbd">esc</span> close</span><span><span class="kbd">1–5</span> tabs</span><span><span class="kbd">N</span> new idea</span><span><span class="kbd">⇧N</span> night</span></div>
+  </div>
+</div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1062,19 +1108,19 @@ function drawMap(){
 }
 /* ---------------- wire field ---------------- */
 {
-  const cv=$('#space'),g=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const INK=()=>document.documentElement.classList.contains('night')?'226,226,236':'22,22,22';const cv=$('#space'),g=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
   let W=0,H=0,dpr=1,P=[],N=[],mx=0,my=0,tx=0,ty=0,sy=0;
   function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
     const r=rng(17),n=Math.round(Math.min(260,W*H/5200));
-    P=Array.from({length:n},()=>{const z=r();return{x:r()*W,y:r()*H,z,s:z<.5?1:z<.85?1.6:2.4,vx:(r()-.5)*.08*(.2+z),vy:(-.03-r()*.08)*(.2+z),c:r()<.06?'43,43,255':r()<.03?'255,59,31':'22,22,22',a:.12+z*.45}});
+    P=Array.from({length:n},()=>{const z=r();return{x:r()*W,y:r()*H,z,s:z<.5?1:z<.85?1.6:2.4,vx:(r()-.5)*.08*(.2+z),vy:(-.03-r()*.08)*(.2+z),c:r()<.06?'43,43,255':r()<.03?'255,59,31':'${INK()}',a:.12+z*.45}});
     N=Array.from({length:Math.round(Math.min(16,W/90))},(_,i)=>({x:r()*W,y:r()*H,z:.5+r()*.5,ph:r()*6.3,k:r()<.25}));}
   function frame(t){
     tx+=(mx-tx)*.05;ty+=(my-ty)*.05;g.clearRect(0,0,W,H);
     const q=N.map(n=>{const d=n.z*n.z;return[n.x+Math.sin(t/7000+n.ph)*24+tx*-80*d,((n.y+Math.cos(t/9000+n.ph)*24+ty*-50*d-sy*.3*d)%(H+40)+H+40)%(H+40)-20,n]});
     g.lineWidth=.7;
-    for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const[a,b]=q[i],[c,d]=q[j],dd=Math.hypot(a-c,b-d);if(dd<W*.28){g.strokeStyle=`rgba(22,22,22,${(.22*(1-dd/(W*.28))).toFixed(3)})`;g.beginPath();g.moveTo(a,b);g.bezierCurveTo((a+c)/2,b+30,(a+c)/2,d-30,c,d);g.stroke()}}
+    for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const[a,b]=q[i],[c,d]=q[j],dd=Math.hypot(a-c,b-d);if(dd<W*.28){g.strokeStyle=`rgba(${INK()},${(.22*(1-dd/(W*.28))).toFixed(3)})`;g.beginPath();g.moveTo(a,b);g.bezierCurveTo((a+c)/2,b+30,(a+c)/2,d-30,c,d);g.stroke()}}
     g.font='11px "JetBrains Mono",monospace';
-    q.forEach(([x,y,n])=>{g.strokeStyle=n.k?'rgba(43,43,255,.8)':'rgba(22,22,22,.55)';g.beginPath();g.moveTo(x-6,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y+6);g.stroke();g.strokeRect(x-2.5,y-2.5,5,5);g.fillStyle=n.k?'rgba(43,43,255,.85)':'rgba(22,22,22,.45)';g.fillText(`x.${Math.round(x)} y.${Math.round(y)}`,x+9,y-7)});
+    q.forEach(([x,y,n])=>{g.strokeStyle=n.k?'rgba(43,43,255,.8)':`rgba(${INK()},.55)`;g.beginPath();g.moveTo(x-6,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y+6);g.stroke();g.strokeRect(x-2.5,y-2.5,5,5);g.fillStyle=n.k?'rgba(43,43,255,.85)':`rgba(${INK()},.45)`;g.fillText(`x.${Math.round(x)} y.${Math.round(y)}`,x+9,y-7)});
     P.forEach(p=>{if(!RM.matches){p.x+=p.vx;p.y+=p.vy;if(p.y<-6){p.y=H+6;p.x=Math.random()*W}if(p.x<-6)p.x=W+6;if(p.x>W+6)p.x=-6}
       const d=p.z*p.z,x=Math.round(p.x+tx*-60*d),y=Math.round(((p.y+ty*-40*d-sy*.25*d)%(H+12)+H+12)%(H+12)-6);
       g.fillStyle=`rgba(${p.c},${p.a.toFixed(3)})`;g.fillRect(x,y,p.s,p.s)});
@@ -1545,8 +1591,53 @@ document.addEventListener('click',e=>{if(!mm.hidden&&!e.target.closest('#moreMen
 mm.addEventListener('click',e=>{if(e.target.closest('a')){mm.hidden=true;mb.setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mm.hidden){mm.hidden=true;mb.focus()}});
 function render(){renderHead();if(welcome())return;hint();({jar:rJar,board:rBoard,make:rMake,studio:rStudio,garden:rGarden,prompt:rPrompt,ledger:rLedger,taste:rTaste,seed:rSeed,model:rModel})[view]()}
-function route(){const h=location.hash.slice(1);prevView=view;view=VIEWS.includes(h)?h:'jar';if(prevView==='make'&&view!=='make'&&mkVerDirty)mkAutoVersion('auto');$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',['prompt','ledger','taste','seed','model'].includes(view));render()}
+function route(){const go=()=>routeNow();if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&S.ready&&location.hash.slice(1)!==view)document.startViewTransition(go);else go()}
+function routeNow(){const h=location.hash.slice(1);prevView=view;view=VIEWS.includes(h)?h:'jar';if(prevView==='make'&&view!=='make'&&mkVerDirty)mkAutoVersion('auto');$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',['prompt','ledger','taste','seed','model'].includes(view));render();if(afterRoute){const f=afterRoute;afterRoute=null;setTimeout(f,0)}}
 addEventListener('hashchange',route);
+/* ---------------- night studio, shortcuts, command palette ---------------- */
+function setNight(on,quiet){document.documentElement.classList.toggle('night',on);pref.set('night',on);const b=$('#themeBtn');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Day':'Night';b.title=on?'Back to the day studio':'Night studio';if(!quiet)toast(on?'Night studio on':'Day studio on')}
+setNight(!!pref.get('night',false),1);
+$('#themeBtn').onclick=()=>{const on=!document.documentElement.classList.contains('night');document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(()=>setNight(on)):setNight(on)};
+const TABS=[['jar','Ideas'],['board','Moodboard'],['make','Make'],['studio','Focus'],['garden','Versions'],['prompt','Prompts'],['ledger','Habits'],['taste','Taste'],['seed','Notebook to map'],['model','How it works']];
+const KEYTAB=['jar','board','make','studio','garden'];
+let afterRoute=null;
+function go(v,cb){afterRoute=cb||null;if(location.hash.slice(1)===v)route();else location.hash=v}
+function cmds(q){const L=[];
+  const t=q.trim();
+  if(t&&!/^[>:]/.test(t))L.push({g:'Save',l:'Save idea: “'+t.slice(0,60)+(t.length>60?'…':'')+'”',run:()=>{put({id:uid(),kind:'spark',projectId:pid||null,type:/^https?:\/\/\S+$/.test(t)?'link':'text',text:t,url:(t.match(/https?:\/\/\S+/)||[])[0]||null,seen:0});toast('Idea saved')},always:1});
+  TABS.forEach(([v,n],i)=>L.push({g:'Go to',l:n,k:i<5?String(i+1):'',run:()=>go(v)}));
+  projects().forEach(p=>L.push({g:'Project',l:'Switch to '+p.name,run:()=>setPid(p.id)}));
+  L.push({g:'Create',l:'New project…',run:()=>{$('#pNew').click()}});
+  L.push({g:'Create',l:'New idea',k:'N',run:()=>{go('jar',()=>$('#sText').focus())}});
+  L.push({g:'Make',l:'Open the canvas',run:()=>go('make')});
+  L.push({g:'Make',l:'Save a canvas version',run:()=>{go('make',()=>$('#mkSave').click())}});
+  L.push({g:'Focus',l:'Start a 25 minute focus session',run:()=>{go('studio',()=>{const d=$('#durs [data-d="25"]');if(d)d.click();$('#tGo').click()})}});
+  L.push({g:'Prompts',l:'Roll a random brief',run:()=>{go('prompt',()=>{const r=$('#cRoll');if(r)r.click()})}});
+  L.push({g:'Look',l:document.documentElement.classList.contains('night')?'Day studio':'Night studio',k:'⇧N',run:()=>$('#themeBtn').click()});
+  if(CL.on)L.push(S.mode==='cloud'?{g:'Account',l:'Sign out',run:()=>$('#acctOut')&&$('#acctOut').click()}:{g:'Account',l:'Sign in to sync',run:()=>{$('#acctForm').hidden=false;$('#acctEmail').focus()}});
+  L.push({g:'Data',l:'Copy all data as JSON',run:()=>$('#copyJson').click()});
+  if(!t)return L.filter(c=>!c.always);
+  const ql=t.toLowerCase().replace(/^[>:]\s*/,'');const score=s=>{s=s.toLowerCase();if(s.includes(ql))return 100-s.indexOf(ql);let i=0;for(const ch of s){if(ch===ql[i])i++;if(i===ql.length)return 10}return -1};
+  const hits=L.filter(c=>!c.always).map(c=>[score(c.l+' '+c.g),c]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  return [...hits,...L.filter(c=>c.always)]}
+let ck={list:[],i:0,ret:null};
+function ckDraw(){const ul=$('#cmdkList');ul.innerHTML=ck.list.length?ck.list.map((c,i)=>`<li role="option" id="ck${i}" aria-selected="${i===ck.i}" data-i="${i}"><span>${esc(c.l)}</span><span class="g">${c.k?`<span class="kbd">${esc(c.k)}</span> `:''}${esc(c.g)}</span></li>`).join(''):'<li class="empty">Nothing matches.</li>';$('#cmdkIn').setAttribute('aria-activedescendant',ck.list.length?'ck'+ck.i:'');const el=$('#ck'+ck.i);if(el)el.scrollIntoView({block:'nearest'})}
+function ckOpen(){if(!$('#welcome').hidden)return;ck.ret=document.activeElement;$('#cmdk').hidden=false;$('#cmdkIn').value='';ck.list=cmds('');ck.i=0;ckDraw();$('#cmdkIn').focus()}
+function ckClose(){$('#cmdk').hidden=true;if(ck.ret&&ck.ret.focus)ck.ret.focus()}
+function ckRun(i){const c=ck.list[i];if(!c)return;ck.ret=null;ckClose();c.run()}
+$('#cmdkIn').oninput=e=>{ck.list=cmds(e.target.value);ck.i=0;ckDraw()};
+$('#cmdkIn').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();ck.i=Math.min(ck.list.length-1,ck.i+1);ckDraw()}else if(e.key==='ArrowUp'){e.preventDefault();ck.i=Math.max(0,ck.i-1);ckDraw()}else if(e.key==='Enter'){e.preventDefault();ckRun(ck.i)}else if(e.key==='Escape'){e.preventDefault();ckClose()}else if(e.key==='Tab'){e.preventDefault()}};
+$('#cmdkList').onclick=e=>{const li=e.target.closest('[data-i]');if(li)ckRun(+li.dataset.i)};
+$('#cmdkList').onmousemove=e=>{const li=e.target.closest('[data-i]');if(li&&+li.dataset.i!==ck.i){ck.i=+li.dataset.i;ckDraw()}};
+$('#cmdk').onclick=e=>{if(e.target.id==='cmdk')ckClose()};
+$('#cmdBtn').onclick=ckOpen;
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#cmdk').hidden?ckOpen():ckClose();return}
+  const tg=e.target;if(e.metaKey||e.ctrlKey||e.altKey||!$('#cmdk').hidden||tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||!$('#welcome').hidden)return;
+  if(e.key==='/'){e.preventDefault();ckOpen();return}
+  if(/^[1-5]$/.test(e.key)){go(KEYTAB[+e.key-1]);return}
+  if(e.key==='N'&&e.shiftKey){$('#themeBtn').click();return}
+  if(e.key==='n'&&view!=='make'){e.preventDefault();go('jar',()=>$('#sText').focus())}});
 window.__cs={items,get MK(){return MK},mkClear(){mkPush();MK.items=[];MK.strokes=[];mkDraw();mkChanged()},selVer(id){gSel=id;rGarden()}};
 route();connect();srcCheck();
 }

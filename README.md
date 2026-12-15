@@ -114,3 +114,13 @@ Setup, once:
 4. In Vercel, open **Project → Settings → Environment Variables** and add `SUPABASE_URL` and `SUPABASE_ANON_KEY`, both from Supabase **Project Settings → API**. Then redeploy.
 
 When someone signs in, items that are already in their browser are offered for moving into the account. `/api/config` hands the public URL and anon key to the page. The Supabase client is in `vendor/` (MIT).
+
+## Shortcuts
+
+| Key | Does |
+| --- | --- |
+| `⌘K` / `Ctrl+K` or `/` | Opens the command palette, which jumps to any tab, switches project, starts a focus session, rolls a brief or toggles night mode. Typing anything else saves it as an idea. |
+| `1`–`5` | Ideas, Moodboard, Make, Focus, Versions |
+| `N` | New idea |
+| `Shift+N` | Night studio on or off |
+| On the canvas | `V` move, `P` draw, `T` write, `E` erase, `Space`-drag to pan, `Ctrl+Z` / `Ctrl+Shift+Z` |
