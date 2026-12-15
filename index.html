@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creative studio</title>
+<meta name="claude:search" content="A monochrome, hardware-inspired creative studio app over a drifting wire-and-dot field, for capturing and developing ideas. Spark Jar collects notes, links, images and audio and groups them into themes; Moodboard pulls palettes, keywords and font pairings from images; Studio Mode is a focus timer with ambient sound; Taste Map plots rated references on a 2D map; Sketch-to-Seed turns a notebook photo into an editable mind map. Grey instrument panels, an LCD focus timer and an ultramarine screen map, like an idea inbox plus moodboard tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&family=Archivo+Black&family=Karla:wght@400;700&family=Fraunces:wght@600&family=Space+Grotesk:wght@600&family=IBM+Plex+Mono&family=DM+Serif+Display&family=Playfair+Display:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light;--bg:#e8e8e5;--panel:rgba(244,244,241,.86);--solid:#f6f6f3;--ink:#161616;--mute:#6c6c68;--line:#cfcfca;--co:#2b2bff;--co2:#2b2bff;--hi:#2b2bff;--hot:#ff3b1f;--soft:#dededa;--scr:#0c0c0e;--glow:#7c7cff;--sh:0 1px 0 rgba(255,255,255,.7) inset,0 18px 40px -30px rgba(0,0,0,.35);--r:6px;--mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace;--serif:"Instrument Serif","Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"DM Sans",system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,nav,main,#toast{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4vw,52px)}h3{font-size:24px}
+.mono,.legend,.chip,#mode,.sp .meta,.bigsw div,pre,.lab{font-family:var(--mono)}
+.in{max-width:1280px;margin:0 auto;padding:0 max(20px,4vw)}
+.top{padding:22px 0 0;position:relative}
+.top .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:16px}
+.brand{display:flex;gap:14px;align-items:end}.brand h1{font-size:clamp(44px,7vw,96px);line-height:.85}
+.brand svg{flex:none;margin-bottom:6px}
+.proj{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.proj label{font:13px var(--mono);color:var(--mute)}
+#mode{font-size:13px;color:var(--mute);width:100%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(232,232,229,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.tabs .pill{display:flex;gap:0;overflow-x:auto}
+nav.tabs a{flex:none;color:var(--mute);text-decoration:none;padding:13px 16px 11px;font:400 14px var(--mono);border-bottom:2px solid transparent}
+nav.tabs a::before{content:attr(data-n) " ";color:var(--line)}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a.on{color:var(--ink);border-color:var(--co)}
+nav.tabs a.on::before{color:var(--co)}
+nav.tabs a:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
+main{padding:clamp(28px,4vw,56px) 0 120px}
+.view[hidden]{display:none}
+.view{animation:rise .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+button,.btn,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;cursor:pointer;font:400 14px var(--mono);display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s}
+button:hover,.btn:hover{background:var(--ink);color:var(--bg)}
+button.pri,.btn.pri{background:var(--co);color:#fff;border-color:var(--co)}
+button.pri:hover,.btn.pri:hover{background:var(--ink);border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg)}
+button.sm{min-height:36px;padding:4px 12px;font-size:13px}
+button:disabled{opacity:.35;pointer-events:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,.btn:focus-within{outline:2px solid var(--co);outline-offset:2px}
+select,input[type=text],input[type=search],textarea{min-height:44px;border-radius:var(--r);border:1px solid var(--line);background:var(--solid);padding:10px 12px}
+textarea{width:100%;resize:vertical}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.2vw,28px);box-shadow:var(--sh);position:relative;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card::before{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-top:1px solid var(--mute);border-right:1px solid var(--mute);opacity:.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}
+.chip{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:13px;margin:3px 4px 3px 0}
+.sw{display:flex;height:10px;border-radius:0;overflow:hidden}
+.sw i{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--scr);color:#cfd0ff;font:14px var(--mono);padding:12px 18px;border-radius:var(--r);opacity:0;transition:.3s;z-index:20;max-width:90vw;border:1px solid #2a2a40}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.banner{background:var(--solid);border:1px solid var(--co);border-radius:var(--r);padding:14px 18px;margin-bottom:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.pop{position:absolute;right:max(20px,4vw);top:100%;background:var(--solid);color:var(--ink);border:1px solid var(--ink);border-radius:var(--r);padding:18px;z-index:9;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);display:grid;gap:10px;width:min(360px,92vw)}
+.pop[hidden]{display:none}
+/* section heads */
+.jarHead{display:flex;gap:14px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+/* jar */
+.cap{display:grid;gap:14px}
+.cap h2{font-size:clamp(36px,4.4vw,58px)}
+.cap textarea{min-height:110px;font-size:17px;background:#fbfbf9}
+#attach{font-size:14px}#attach:empty{display:none}
+.jarTop{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,2.4vw,30px);margin-bottom:clamp(40px,6vw,72px)}
+@media(max-width:820px){.jarTop{grid-template-columns:minmax(0,1fr)}}
+.resu{display:grid;gap:12px;align-content:start;background:var(--scr);color:#d9daf5;border-color:#232330}
+.resu h3{color:#fff}
+.resu .sp{background:#15151a;border-color:#2a2a36;color:#d9daf5}
+.resu .sp .meta{color:#8d8fb8}
+.resu .chip{border-color:#34344a;color:#a9abd6}
+.resu button{border-color:#5a5cff;color:#c9caff}.resu button:hover{background:var(--co);color:#fff}
+.themes{columns:3 300px;column-gap:20px}
+.theme{break-inside:avoid;margin-bottom:20px}
+.theme h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.theme h3 span{font:13px var(--mono);color:var(--co)}
+.theme.new{border-style:dashed;border-color:var(--co)}
+.sp{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:4px;display:grid;gap:8px}
+.resu .sp{border:1px solid #2a2a36;padding:12px;border-radius:var(--r)}
+.sp p{margin:0;overflow-wrap:anywhere}
+.sp img{width:100%;border-radius:2px;max-height:200px;object-fit:cover;filter:grayscale(1) contrast(1.1);transition:filter .4s}
+.sp img:hover{filter:none}
+.sp audio{width:100%}
+.sp a{color:var(--co);overflow-wrap:anywhere}
+.sp .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
+.sp .meta select{min-height:36px;font:13px var(--mono);padding:2px 8px}
+/* board */
+.bLay{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px)}
+@media(max-width:860px){.bLay{grid-template-columns:minmax(0,1fr)}}
+.drop{border:1px dashed var(--ink);border-radius:var(--r);padding:26px;text-align:center;margin-bottom:20px;font-family:var(--mono);font-size:14px}
+.drop.over{border-color:var(--co);color:var(--co);background:rgba(43,43,255,.05)}
+.mas{columns:3 210px;column-gap:16px}
+.mas figure{break-inside:avoid;margin:0 0 16px;background:var(--solid);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.mas img{width:100%;display:block}
+.mas figcaption{padding:10px 12px;display:grid;gap:8px}
+.sum{display:grid;gap:clamp(18px,2.2vw,26px);align-content:start}
+.bigsw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:150px;border:1px solid var(--ink)}
+.bigsw div{display:flex;align-items:end;padding:6px;font-size:12px}
+.spec{border-radius:var(--r);padding:20px}
+.spec h4{margin:0 0 6px;font-size:30px;line-height:1.05;font-weight:400}
+.spec p{margin:0}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.strip figure{flex:none;width:120px;margin:0}
+.strip img{width:120px;height:88px;object-fit:cover;border-radius:2px;display:block}
+/* studio: hardware device */
+.stu{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(18px,2.4vw,30px)}
+@media(max-width:860px){.stu{grid-template-columns:minmax(0,1fr)}}
+.clock{display:grid;justify-items:center;gap:22px;padding:clamp(22px,3vw,36px);background:linear-gradient(180deg,#d9d9d5,#c9c9c4);border-color:#b9b9b4;border-radius:18px;box-shadow:0 1px 0 #fff inset,0 30px 60px -36px rgba(0,0,0,.55)}
+.clock::before{display:none}
+.clock h2{font-size:clamp(26px,3vw,36px)}
+.ring{width:min(380px,76vw);aspect-ratio:1;position:relative;background:var(--scr);border-radius:14px;padding:6%;box-shadow:inset 0 0 0 1px #000,inset 0 0 40px rgba(43,43,255,.25),0 1px 0 #fff;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);position:relative}
+.ring .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#c9caff}
+.ring .t b{font:300 clamp(44px,8vw,72px)/1 var(--mono);font-variant-numeric:tabular-nums;color:#e6e7ff;text-shadow:0 0 18px rgba(124,124,255,.9),0 0 2px #fff}
+.ring .t span{font:13px var(--mono);color:#7f82d8}
+.clock button{border-color:#8c8c87;background:linear-gradient(#f1f1ee,#dcdcd8);color:var(--ink);box-shadow:0 2px 0 #a9a9a4}
+.clock button:hover{background:#fff;color:var(--ink)}
+.clock button.on{background:var(--ink);color:#fff;box-shadow:none}
+.clock button.pri{background:var(--hot);border-color:var(--hot);color:#fff;box-shadow:0 2px 0 #b8280f}
+.left{background:var(--scr);color:#d9daf5;border-color:#232330}
+.left h3{color:#8d8fff;font:13px var(--mono)}
+.left blockquote{margin:12px 0 0;font:400 28px/1.15 var(--serif);color:#fff}
+body.focus .top,body.focus nav.tabs,body.focus .noFocus{display:none}
+body.focus main{padding-top:6vh}
+input[type=range]{width:100%;accent-color:var(--co);min-height:44px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font:13px var(--mono)}
+.bar b{font-weight:400}
+.bar span{height:4px;background:var(--line);position:relative;overflow:hidden}
+.bar span i{position:absolute;top:0;bottom:0;background:var(--co)}
+.bar span i.neg{background:var(--hot)}
+/* taste: CRT */
+.tLay{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px);align-items:start}
+@media(max-width:860px){.tLay{grid-template-columns:minmax(0,1fr)}}
+.mapc{padding:0;overflow:hidden;background:var(--scr);border-color:#232330;background-image:linear-gradient(rgba(43,43,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(43,43,255,.16) 1px,transparent 1px);background-size:40px 40px}
+.mapc::before{border-color:#7c7cff}
+#tMap{width:100%;display:block}
+#tMap image,#tMap circle.hit{cursor:pointer}
+.mapc .row{padding:10px 16px;border-top:1px solid #23233a}
+.mapc .legend{color:#9a9cd6}
+.mapc select{background:#15151a;color:#d9daf5;border-color:#34344a;font:13px var(--mono)}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:clamp(24px,3vw,40px)}
+.ref{background:var(--solid);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ref.sel{outline:2px solid var(--co)}
+.ref img{width:100%;height:110px;object-fit:cover;display:block;cursor:pointer}
+.ref .rate{display:flex;justify-content:space-between;padding:6px;gap:2px}
+.ref .rate button{min-height:34px;min-width:0;padding:2px 4px;font-size:12px;border-radius:999px;flex:1;border-color:var(--line)}
+.rate button.on{background:var(--co);color:#fff;border-color:var(--co)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+/* seed */
+.sLay{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(18px,2.4vw,30px)}
+@media(max-width:900px){.sLay{grid-template-columns:minmax(0,1fr)}}
+#kCan{width:100%;border-radius:2px;display:block;background:var(--soft)}
+.mm{padding:0;overflow:hidden}
+.mmWrap{overflow:auto;max-height:620px;background-color:#f2f2ef;background-image:radial-gradient(#b9b9b4 1px,transparent 1px);background-size:18px 18px}
+#kMap{display:block;margin:auto}
+#kMap g.n{cursor:pointer}
+.ed{padding:16px;display:grid;gap:10px;border-top:1px solid var(--line)}
+.maps{display:flex;gap:8px;flex-wrap:wrap}
+/* model */
+pre{background:var(--scr);color:#cfd0ff;border-radius:var(--r);padding:18px;overflow-x:auto;font-size:13px;line-height:1.6}
+code{font-family:var(--mono);font-size:.9em}
+.mGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px)}
+@media(max-width:860px){.mGrid{grid-template-columns:minmax(0,1fr)}}
+.tex{overflow-x:auto;padding:6px 0}
+.katex{font-size:1.05em}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-weight:400}
+.empty{text-align:center;padding:56px 20px}
+.empty h2{margin-bottom:12px}
+
+/* text depth (soft) */
+h1,h2,h3{text-shadow:0 4px 12px rgba(0,0,0,.08),0 14px 32px rgba(0,0,0,.07)}
+.brand h1{text-shadow:0 6px 18px rgba(0,0,0,.10),0 20px 48px rgba(0,0,0,.08),0 10px 40px rgba(43,43,255,.10)}
+h2{text-shadow:0 5px 14px rgba(0,0,0,.09),0 16px 36px rgba(0,0,0,.06)}
+body,p,li,.sp p{text-shadow:0 2px 6px rgba(0,0,0,.05)}
+button,.btn,nav.tabs a,.chip,.mono,.legend,#mode,.sp .meta,.bar{text-shadow:0 2px 6px rgba(0,0,0,.06)}
+nav.tabs a.on{text-shadow:0 0 14px rgba(43,43,255,.25)}
+button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2px 8px rgba(0,0,0,.18)}
+.resu,.resu *,.left,.left *,.mapc,.mapc *,pre,#toast{text-shadow:0 0 14px rgba(124,124,255,.28)}
+.left blockquote{text-shadow:0 0 22px rgba(124,124,255,.35),0 6px 18px rgba(0,0,0,.35)}
+.ring .t b{text-shadow:0 0 16px rgba(124,124,255,.6),0 0 44px rgba(43,43,255,.4)}
+.spec h4{text-shadow:0 6px 18px rgba(0,0,0,.18)}
+.theme h3 span{text-shadow:0 0 10px rgba(43,43,255,.2)}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 60px -40px rgba(0,0,0,.22)}
+.clock{box-shadow:0 1px 0 #fff inset,0 30px 70px -44px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<header class="top">
+  <div class="in">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="#161616"/><circle cx="22" cy="22" r="11" fill="none" stroke="#161616" stroke-dasharray="2 3"/><circle cx="22" cy="22" r="3.5" fill="#2b2bff"/><path d="M22 0v8M22 36v8M0 22h8M36 22h8" stroke="#161616"/></svg>
+      <h1>Creative studio</h1>
+    </div>
+    <div class="proj">
+      <label for="pSel">Project</label>
+      <select id="pSel"></select>
+      <button class="btn" id="pNew" type="button">New project</button>
+    </div>
+    <div id="mode">Loading your studio…</div>
+  </div>
+  <form class="pop" id="pForm" hidden>
+    <label for="pName"><b>New project</b></label>
+    <input type="text" id="pName" placeholder="For example: Night market zine" maxlength="80">
+    <div class="row"><button class="pri" type="submit">Create</button><button type="button" id="pCancel">Cancel</button></div>
+  </form>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="in"><div class="pill">
+    <a href="#jar" data-n="01">Spark Jar</a><a href="#board" data-n="02">Moodboard</a><a href="#studio" data-n="03">Studio Mode</a><a href="#taste" data-n="04">Taste Map</a><a href="#seed" data-n="05">Sketch-to-Seed</a><a href="#model" data-n="06">Data model</a>
+  </div></div>
+</nav>
+
+<main><div class="in">
+  <div id="importBar"></div>
+
+  <!-- SPARK JAR -->
+  <section class="view" id="v-jar">
+    <div class="jarTop">
+      <form class="card cap" id="capForm">
+        <label for="sText"><h2>Drop a spark</h2></label>
+        <textarea id="sText" placeholder="An idea, a link, a lyric… paste or drop an image here too. Ctrl+Enter to add."></textarea>
+        <div id="attach" class="row"></div>
+        <div class="row">
+          <label class="btn" for="sFile">Image or audio</label><input type="file" id="sFile" accept="image/*,audio/*">
+          <button type="button" id="sMic" hidden>Speak it</button>
+          <select id="sProj" aria-label="Project for this spark"></select>
+          <button type="submit" class="pri">Add spark</button>
+        </div>
+      </form>
+      <div class="card resu" id="resu"></div>
+    </div>
+    <div class="jarHead">
+      <div><h2>Themes</h2><div class="mute small" id="grpInfo"></div></div>
+      <div class="row"><input type="search" id="sFind" placeholder="Search sparks" aria-label="Search sparks"><button type="button" id="regroup">Regroup now</button></div>
+    </div>
+    <div id="themes" class="themes"></div>
+  </section>
+
+  <!-- MOODBOARD -->
+  <section class="view" id="v-board" hidden>
+    <div class="jarHead"><div><h2 id="bTitle">Moodboard</h2><div class="mute small">Drop images; each one is read for its palette, mood keywords and a matching font pair.</div></div></div>
+    <div class="bLay">
+      <div>
+        <label class="drop" id="bDrop" for="bFile" style="display:block;cursor:pointer"><b>Drop images here</b> <span class="mute">or click to choose</span></label>
+        <input type="file" id="bFile" accept="image/*" multiple>
+        <div id="bFromJar"></div>
+        <div class="mas" id="bItems"></div>
+      </div>
+      <aside class="sum" id="bSum"></aside>
+    </div>
+  </section>
+
+  <!-- STUDIO -->
+  <section class="view" id="v-studio" hidden>
+    <div class="stu">
+      <div class="card clock">
+        <div class="row" style="justify-content:space-between;width:100%"><h2 id="stName">Studio</h2><button type="button" id="focusBtn">Focus mode</button></div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#1f1f33" stroke-width="2" stroke-dasharray=".6 1.4"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="#5c5cff" stroke-width="1.6" style="filter:drop-shadow(0 0 3px #7c7cff)" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><div class="t"><b id="tTime">25:00</b><span id="tState">Ready</span></div></div>
+        <div class="row" id="durs"><button type="button" data-d="25" class="on">25 min</button><button type="button" data-d="50">50 min</button><button type="button" data-d="90">90 min</button></div>
+        <div class="row"><button type="button" class="pri" id="tGo">Start</button><button type="button" id="tEnd">End session</button></div>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="card left" id="leftOff"></div>
+        <form class="card" id="leaveForm" hidden>
+          <label for="leaveNote"><h3>Where are you leaving off?</h3></label>
+          <p class="mute small" style="margin:6px 0">One line for future you. It greets you next time you open this project.</p>
+          <textarea id="leaveNote" rows="3"></textarea>
+          <div class="row" style="margin-top:8px"><button class="pri" type="submit">Save snapshot</button><button type="button" id="leaveSkip">Skip</button></div>
+        </form>
+        <div class="card lift"><h3>Ambient sound</h3>
+          <div class="row" style="margin-top:10px" id="snd"><button type="button" data-s="off" class="on">Off</button><button type="button" data-s="brown">Brown noise</button><button type="button" data-s="rain">Rain</button><button type="button" data-s="drone">Low drone</button></div>
+          <label class="small mute" for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.4">
+        </div>
+        <div class="card lift noFocus"><h3>This week</h3><div id="week" style="margin-top:8px"></div></div>
+      </div>
+    </div>
+    <div class="card noFocus" style="margin-top:clamp(20px,3vw,36px)"><h3>Board</h3><div class="strip" id="stBoard" style="margin-top:14px"></div></div>
+  </section>
+
+  <!-- TASTE MAP -->
+  <section class="view" id="v-taste" hidden>
+    <div class="jarHead"><div><h2>Taste Map</h2><div class="mute small">Rate references. Similar-looking images sit close together; your ratings colour the map and predict how you'd rate the rest.</div></div>
+      <div class="row"><label class="btn pri" for="tFile">Add references</label><input type="file" id="tFile" accept="image/*" multiple></div></div>
+    <div class="tLay">
+      <div class="card mapc">
+        <svg id="tMap" role="img" aria-label="Map of your references"></svg>
+        <div class="row" style="justify-content:space-between">
+          <div class="legend"><span><b style="background:#ff3b1f"></b>Love</span><span><b style="background:#fff"></b>Like</span><span><b style="background:#5c5f80"></b>Neutral</span><span><b style="background:#5c5cff"></b>Not really</span><span><b style="background:#1d1dff"></b>Dislike</span><span>Dashed: predicted</span></div>
+          <select id="tProj" aria-label="Projection"><option value="tsne">t-SNE</option><option value="pca">PCA</option></select>
+        </div>
+      </div>
+      <aside class="sum" id="tSide"></aside>
+    </div>
+    <div class="refs" id="tRefs"></div>
+  </section>
+
+  <!-- SKETCH TO SEED -->
+  <section class="view" id="v-seed" hidden>
+    <div class="jarHead"><div><h2>Sketch-to-Seed</h2><div class="mute small">Turn a notebook page into an editable mind map. Lines of writing become nodes and their indent becomes the hierarchy.</div></div></div>
+    <div class="sLay">
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="card" style="display:grid;gap:10px">
+          <h3>From a photo</h3>
+          <div class="row"><label class="btn" for="kFile">Choose notebook photo</label><input type="file" id="kFile" accept="image/*"><button type="button" id="kClaude" hidden>Read handwriting with Claude</button></div>
+          <canvas id="kCan" width="600" height="300" aria-label="Photo with detected lines"></canvas>
+          <div class="mute small" id="kInfo">Works best with a flat, evenly lit page and one idea per line.</div>
+        </div>
+        <form class="card" style="display:grid;gap:10px" id="kOutForm">
+          <label for="kText"><h3>From an outline</h3></label>
+          <textarea id="kText" rows="7" placeholder="Main idea&#10;  Branch&#10;    Leaf&#10;  Another branch"></textarea>
+          <div><button class="pri" type="submit">Build map</button></div>
+        </form>
+      </div>
+      <div class="card mm">
+        <div class="row" style="padding:12px 14px;justify-content:space-between"><input type="text" id="kTitle" aria-label="Map title" placeholder="Map title" style="flex:1"><div class="maps" id="kMaps"></div></div>
+        <div class="mmWrap"><svg id="kMap"></svg></div>
+        <div class="ed" id="kEd"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA MODEL -->
+  <section class="view" id="v-model" hidden>
+    <div class="mGrid">
+      <div class="card">
+        <h2>One project, many lenses</h2>
+        <p>Everything in the studio is an item with a <code>kind</code> and an optional <code>projectId</code>. Each feature is a lens over the same items, so later stages add new kinds without touching the old ones.</p>
+<pre>Project   { id, kind:"project", name, color, createdAt }
+Spark     { id, kind:"spark", projectId|null, type:"text|link|image|audio",
+            text, url, img, palette, audio, name, seen, lastSeen, archived }
+BoardItem { id, kind:"board", projectId, img, palette[{hex,share,name}],
+            stats{s,v,contrast,warm,edge}, keywords[], name }
+Session   { id, kind:"session", projectId, start, minutes, note }
+Reference { id, kind:"ref", img, f[ ] (feature vector), palette, rating -2..2|null }
+SeedMap   { id, kind:"map", projectId, title, nodes[{id,parent,label,crop}] }
+Meta      { id:"meta-themes", kind:"meta", groups{sparkId: theme}, at }</pre>
+        <h3 style="margin-top:18px">Where later stages plug in</h3>
+        <ul>
+          <li><b>Version Garden</b> adds <code>Version { projectId, parentId, img|text, note }</code>; Studio sessions link to the version they produced.</li>
+          <li><b>Constraint Engine</b> adds <code>Prompt</code> items that create a Project with a constraint attached.</li>
+          <li><b>Creative Ledger</b> reads Sessions and Sparks; no new storage needed.</li>
+          <li><b>Social</b> features share Versions under a shared collection with read rules.</li>
+        </ul>
+        <div class="row" style="margin-top:12px"><button type="button" id="copyJson">Copy all data as JSON</button><button type="button" id="loadSample">Load sample studio</button><button type="button" id="clearSample">Remove sample data</button></div>
+        <div id="counts" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2>How the ML works</h2>
+        <p class="mute small">All of it runs in your browser with no paid APIs. Only “Read handwriting with Claude” calls a model, and only when you press it.</p>
+        <h3 style="margin-top:14px">Spark themes</h3>
+        <p>Each spark becomes a tf-idf vector, then cosine k-means groups them with <span class="tex" data-tex="k=\operatorname{round}\sqrt{N/2}" data-inline="1"></span> themes, named by each centre's top two words.</p>
+        <div class="tex" data-tex="w_{t,d}=\bigl(1+\log f_{t,d}\bigr)\,\log\frac{1+N}{1+n_t}"></div>
+        <h3 style="margin-top:14px">Resurfacing</h3>
+        <div class="tex" data-tex="\text{score}=\frac{\text{age in days}}{1+\text{times seen}}\cdot u,\qquad u\sim\mathcal U(0.6,1.4)\ \text{(seeded by date)}"></div>
+        <h3 style="margin-top:14px">Palettes</h3>
+        <p>k-means++ with <span class="tex" data-tex="k=5" data-inline="1"></span> on the RGB pixels of a 64×64 copy of the image; swatches are ranked by share.</p>
+        <h3 style="margin-top:14px">Taste Map</h3>
+        <p>Each image becomes a 21-number vector: a 12-bin hue histogram weighted by saturation and value, 3 grey bins, and mean saturation, brightness, contrast, warmth, edge density and colourfulness. Features are standardised, then embedded with t-SNE:</p>
+        <div class="tex" data-tex="z_{ik}=\frac{x_{ik}-\mu_k}{\sigma_k},\qquad p_{j\mid i}=\frac{\exp\!\bigl(-\beta_i\lVert z_i-z_j\rVert^2\bigr)}{\sum_{k\neq i}\exp\!\bigl(-\beta_i\lVert z_i-z_k\rVert^2\bigr)}"></div>
+        <div class="tex" data-tex="q_{ij}=\frac{\bigl(1+\lVert y_i-y_j\rVert^2\bigr)^{-1}}{\sum_{k\neq l}\bigl(1+\lVert y_k-y_l\rVert^2\bigr)^{-1}},\qquad \min_{Y}\ \mathrm{KL}(P\,\Vert\,Q)=\sum_{i\neq j}p_{ij}\log\frac{p_{ij}}{q_{ij}}"></div>
+        <p>Unrated references get a kernel-weighted prediction from rated neighbours, with bandwidth <span class="tex" data-tex="h" data-inline="1"></span> set to the median pairwise distance:</p>
+        <div class="tex" data-tex="\hat r_u=\frac{\sum_j w_{uj}\,r_j}{\sum_j w_{uj}},\qquad w_{uj}=\exp\!\Bigl(-\frac{\lVert z_u-z_j\rVert^2}{2h^2}\Bigr)"></div>
+        <p>“What you lean towards” is the Pearson correlation <span class="tex" data-tex="r" data-inline="1"></span> between your ratings and each readable feature.</p>
+        <h3 style="margin-top:14px">Sketch-to-Seed</h3>
+        <p>Adaptive threshold (ink is darker than its local 31×31 mean by more than 12 levels), then a row projection finds text lines and each line's left edge sets its indent level.</p>
+      </div>
+    </div>
+  </section>
+</div></main>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const DAY=864e5;
+const ago=t=>{const d=(Date.now()-t)/1000;if(d<90)return'just now';if(d<3600)return Math.round(d/60)+' min ago';if(d<86400)return Math.round(d/3600)+' h ago';const n=Math.round(d/86400);return n===1?'yesterday':n+' days ago'};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
+function rng(a){a=a>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pref={get(k,d){try{const v=localStorage.getItem('cs.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cs.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- store ---------------- */
+const LS='cs.items.v1';
+const S={items:new Map(),db:null,col:null,mode:'local',ready:false,q:new Map(),sample:null,dict:null,localStash:[]};
+const items=(kind,p)=>[...S.items.values()].filter(i=>i.kind===kind&&(p===undefined||i.projectId===p)).sort((a,b)=>b.createdAt-a.createdAt);
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify([...S.items.values()]))}catch(e){toast('Browser storage is full, so the last change was not saved')}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+function write(id){
+  if(S.mode!=='db')return saveLocal();
+  if(S.q.has(id)){S.q.set(id,2);return}
+  S.q.set(id,1);
+  const it=S.items.get(id),ref=S.db.doc(S.col+'/'+id);
+  const p=it?ref.set(JSON.parse(JSON.stringify(it))):ref.delete();
+  Promise.resolve(p).catch(e=>toast('Could not save: '+(e&&e.message||e))).finally(()=>{const again=S.q.get(id)===2;S.q.delete(id);if(again)write(id)});
+}
+function put(it,quiet){it.updatedAt=Date.now();if(it.createdAt==null)it.createdAt=Date.now();S.items.set(it.id,it);write(it.id);if(!quiet)render()}
+function putMany(a){a.forEach(it=>put(it,1));render()}
+function del(id){S.items.delete(id);write(id);render()}
+
+async function connect(){
+  const c=window.claude;
+  const fallback=()=>{if(S.ready)return;S.ready=true;S.mode='local';loadLocal().forEach(i=>S.items.set(i.id,i));afterReady()};
+  if(!c||!c.use){fallback();return}
+  const timer=setTimeout(fallback,10000);
+  try{
+    const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!db||!user){clearTimeout(timer);fallback();return}
+    const id=await user.id();
+    S.db=db;S.col='data/users/'+id;
+    let first=true;
+    db.collection(S.col).onSnapshot(snap=>{
+      if(first&&snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+      clearTimeout(timer);
+      if(S.ready&&S.mode==='local'&&first){/* came late: switch to db */S.items.clear()}
+      const seen=new Set();
+      snap.docs.forEach(d=>{const v={...d.data()};seen.add(v.id);if(!S.q.has(v.id))S.items.set(v.id,v)});
+      for(const k of [...S.items.keys()])if(!seen.has(k)&&!S.q.has(k))S.items.delete(k);
+      if(first){first=false;S.mode='db';const wasReady=S.ready;S.ready=true;
+        const loc=loadLocal();if(loc.length&&!snap.docs.length)S.localStash=loc;
+        if(!wasReady)afterReady();}
+      render();
+    },err=>{clearTimeout(timer);toast('Could not reach your saved studio, so changes stay in this browser');fallback()});
+  }catch(e){clearTimeout(timer);fallback()}
+  c.use('sample').then(async s=>{if(!s)return;try{const l=await s.limits();if(l&&l.images){S.sample=s;render()}}catch(e){}});
+  c.use('dictation').then(d=>{if(d){S.dict=d;$('#sMic').hidden=false;wireDict()}});
+}
+function afterReady(){render();setTimeout(autoGroup,50)}
+
+/* ---------------- projects + header ---------------- */
+let pid=pref.get('pid',null);
+const PCOL=['#ff5a36','#2340d8','#ffd23f','#00a3a3','#e0115f','#7a4cff'];
+const projects=()=>items('project').sort((a,b)=>a.name.localeCompare(b.name));
+const curProj=()=>pid&&S.items.get(pid)||null;
+function setPid(v){pid=v||null;pref.set('pid',pid);render()}
+function newProject(name){const p={id:uid(),kind:'project',name,color:PCOL[projects().length%PCOL.length]};put(p,1);setPid(p.id);return p}
+function renderHead(){
+  const ps=projects();
+  if(pid&&!S.items.has(pid))pid=null;
+  if(!pid&&ps.length)pid=ps[0].id;
+  $('#pSel').innerHTML=ps.length?ps.map(p=>`<option value="${esc(p.id)}"${p.id===pid?' selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">No projects yet</option>';
+  const sp=$('#sProj'),keep=sp.value;
+  sp.innerHTML='<option value="">Inbox (no project)</option>'+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  sp.value=[...sp.options].some(o=>o.value===keep)?keep:'';
+  $('#mode').textContent=!S.ready?'Loading your studio…':S.mode==='db'?'Saved to your studio, on every device you sign in from.':'Saved in this browser only.';
+  const ib=$('#importBar');
+  ib.innerHTML=S.localStash.length&&S.mode==='db'?`<div class="banner"><span>${S.localStash.length} items were saved in this browser before your studio connected.</span><button type="button" id="doImport">Move them into your studio</button></div>`:'';
+}
+$('#pSel').onchange=e=>setPid(e.target.value);
+$('#pNew').onclick=()=>{$('#pForm').hidden=false;$('#pName').focus()};
+$('#pCancel').onclick=()=>{$('#pForm').hidden=true};
+$('#pForm').onsubmit=e=>{e.preventDefault();const n=$('#pName').value.trim();if(!n)return;newProject(n);$('#pName').value='';$('#pForm').hidden=true;toast('Project created')};
+$('#importBar').onclick=e=>{if(e.target.id==='doImport'){const a=S.localStash;S.localStash=[];putMany(a);toast('Moved '+a.length+' items')}};
+
+/* ---------------- image utils ---------------- */
+function loadImg(src){return new Promise((res,rej)=>{const u=typeof src==='string'?src:URL.createObjectURL(src);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Could not read that image'));im.src=u})}
+const dims=im=>[im.naturalWidth||im.width,im.naturalHeight||im.height];
+function thumb(im,max=360,q=.8){const[w,h]=dims(im),s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+function pixels(im,n=64){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,n,n);return g.getImageData(0,0,n,n).data}
+const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d+6)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60}return[h,mx?d/mx:0,mx]}
+const HUES=['red','orange','yellow','lime','green','teal','cyan','sky','blue','violet','magenta','pink'];
+function cname(rgb){const[h,s,v]=hsv(...rgb);if(v<.18)return'black';if(s<.15)return v>.85?'white':'grey';if(s<.3&&v>.75&&h<60)return'cream';if(v<.5&&h>15&&h<50)return'brown';return HUES[Math.floor(((h+15)%360)/30)]}
+function kmeans(pts,k,iters=10,seed=7){
+  const r=rng(seed),n=pts.length;if(!n)return[];k=Math.min(k,n);
+  const C=[pts[Math.floor(r()*n)].slice()];
+  const d2=p=>Math.min(...C.map(c=>(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2));
+  while(C.length<k){const ds=pts.map(d2),tot=ds.reduce((a,b)=>a+b,0);if(!tot)break;let x=r()*tot,i=0;while((x-=ds[i])>0&&i<n-1)i++;C.push(pts[i].slice())}
+  let A=new Int32Array(n);
+  for(let it=0;it<iters;it++){
+    for(let i=0;i<n;i++){let b=0,bd=1e18;for(let j=0;j<C.length;j++){const c=C[j],d=(pts[i][0]-c[0])**2+(pts[i][1]-c[1])**2+(pts[i][2]-c[2])**2;if(d<bd){bd=d;b=j}}A[i]=b}
+    const s=C.map(()=>[0,0,0,0]);for(let i=0;i<n;i++){const t=s[A[i]];t[0]+=pts[i][0];t[1]+=pts[i][1];t[2]+=pts[i][2];t[3]++}
+    s.forEach((t,j)=>{if(t[3])C[j]=[t[0]/t[3],t[1]/t[3],t[2]/t[3]]});
+  }
+  const cnt=C.map(()=>0);for(let i=0;i<n;i++)cnt[A[i]]++;
+  return C.map((c,j)=>({hex:hex(c),share:+(cnt[j]/n).toFixed(3),name:cname(c)})).filter(x=>x.share>0).sort((a,b)=>b.share-a.share);
+}
+function palette(px,k=5){const pts=[];for(let i=0;i<px.length;i+=8)pts.push([px[i],px[i+1],px[i+2]]);return kmeans(pts,k)}
+function stats(px,n=64){
+  let S1=0,V1=0,V2=0,warm=0,sat=0,cf1=0,cf2=0,cf3=0,cf4=0;const N=px.length/4,gray=new Float32Array(N);
+  for(let i=0;i<N;i++){const r=px[i*4],g=px[i*4+1],b=px[i*4+2],[h,s,v]=hsv(r,g,b);S1+=s;V1+=v;V2+=v*v;gray[i]=.299*r+.587*g+.114*b;if(s>.2&&v>.2){sat++;if(h<70||h>300)warm++}const rg=r-g,yb=.5*(r+g)-b;cf1+=rg;cf2+=rg*rg;cf3+=yb;cf4+=yb*yb}
+  let E=0;for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x,gx=gray[i+1]-gray[i-1],gy=gray[i+n]-gray[i-n];E+=Math.min(1,Math.hypot(gx,gy)/120)}
+  const mv=V1/N,sd=(a,b)=>Math.sqrt(Math.max(0,b/N-(a/N)**2));
+  const col=(Math.hypot(sd(cf1,cf2),sd(cf3,cf4))+.3*Math.hypot(cf1/N,cf3/N))/150;
+  const f=v=>+v.toFixed(3);
+  return{s:f(S1/N),v:f(mv),contrast:f(Math.sqrt(Math.max(0,V2/N-mv*mv))),warm:f(sat?warm/sat:.5),edge:f(E/((n-2)**2)),color:f(Math.min(1,col))};
+}
+function feats(px){
+  const h=new Array(15).fill(0),N=px.length/4;
+  for(let i=0;i<N;i++){const[hh,s,v]=hsv(px[i*4],px[i*4+1],px[i*4+2]);const w=s*v;h[Math.floor(((hh+15)%360)/30)]+=w;const gbin=v<.33?12:v<.66?13:14;h[gbin]+=1-s}
+  const t=h.reduce((a,b)=>a+b,0)||1;const st=stats(px);
+  return h.map(x=>+(x/t).toFixed(4)).concat([st.s,st.v,st.contrast,st.warm,st.edge,st.color]);
+}
+function keywords(st,pal,name){
+  const k=[];
+  k.push(st.v>.66?'bright':st.v<.36?'dark':'mid-tone');
+  k.push(st.s>.5?'vivid':st.s<.18?'monochrome':'muted');
+  k.push(st.warm>.6?'warm':st.warm<.35?'cool':'balanced');
+  if(st.contrast>.28)k.push('high contrast');else if(st.contrast<.12)k.push('soft');
+  k.push(st.edge>.18?'busy':st.edge<.06?'minimal':'textured');
+  [...new Set(pal.slice(0,3).map(p=>p.name))].forEach(n=>k.push(n));
+  (name||'').replace(/\.[a-z0-9]+$/i,'').toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3&&!/^(img|image|photo|screenshot|dsc|copy|final)$/.test(w)).slice(0,2).forEach(w=>k.push(w));
+  return[...new Set(k)];
+}
+function fontPair(st){
+  if(st.v<.4&&st.contrast>.22)return['Archivo Black','Karla','bold and graphic'];
+  if(st.s>.5)return['Space Grotesk','IBM Plex Mono','energetic and technical'];
+  if(st.warm>.55&&st.v<.6)return['DM Serif Display','Karla','rich and classic'];
+  if(st.s<.25&&st.v>.6)return['Fraunces','Karla','soft and editorial'];
+  if(st.warm<.4)return['Space Grotesk','Karla','clean and airy'];
+  return['Playfair Display','Karla','warm and expressive'];
+}
+function readURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+
+/* ---------------- SPARK JAR ---------------- */
+const STOP=new Set('the and for with that this from into your you are was were have has had not but all any can our out about just like what when then than them they their there here more most some such only also very will would could should over under after before again each other its it’s it\'s been being make made using use get got one two new idea ideas maybe thing things www com http https html org net index wiki'.split(' '));
+const stem=w=>w.length>5&&w.endsWith('ing')?w.slice(0,-3):w.length>4&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+const hostWords=u=>u.replace(/^https?:\/\/(www\.)?/,'').split(/[\/._\-?=#&]+/).join(' ');
+function tokens(s,orig){
+  let t=(s.text||'')+' '+(s.url?hostWords(s.url):'');
+  if(s.palette)t+=' '+s.palette.slice(0,2).map(p=>p.name).join(' ');
+  if(s.type==='image')t+=' visual';if(s.type==='audio')t+=' sound '+(s.name||'');
+  const w=(t.toLowerCase().replace(/https?:\/\/\S+/g,' ').match(/[a-z][a-z'-]{2,}/g)||[]).filter(x=>!STOP.has(x));
+  return w.map(x=>{const st=stem(x);if(orig){const m=orig.get(st)||new Map();m.set(x,(m.get(x)||0)+1);orig.set(st,m)}return st});
+}
+function groupSparks(list){
+  const N=list.length;if(!N)return{};
+  if(N<4){const g={};list.forEach(s=>g[s.id]='Early sparks');return g}
+  const orig=new Map(),docs=list.map(s=>tokens(s,orig)),df=new Map();
+  docs.forEach(d=>new Set(d).forEach(w=>df.set(w,(df.get(w)||0)+1)));
+  const vocab=[...df.keys()].filter(w=>df.get(w)<N),ix=new Map(vocab.map((w,i)=>[w,i])),D=vocab.length;
+  const vec=docs.map(d=>{const tf=new Map();d.forEach(w=>{if(ix.has(w))tf.set(w,(tf.get(w)||0)+1)});const v=new Float64Array(D);tf.forEach((f,w)=>{v[ix.get(w)]=(1+Math.log(f))*Math.log((1+N)/(1+df.get(w)))});let n=Math.hypot(...v)||0;if(n)for(let i=0;i<D;i++)v[i]/=n;return{v,n}});
+  const k=Math.max(2,Math.min(6,Math.round(Math.sqrt(N/2))));
+  const live=vec.map((x,i)=>i).filter(i=>vec[i].n>0);
+  const dot=(a,b)=>{let s=0;for(let i=0;i<D;i++)s+=a[i]*b[i];return s};
+  const r=rng(42);const C=[vec[live[Math.floor(r()*live.length)]].v.slice()];
+  while(C.length<Math.min(k,live.length)){const ds=live.map(i=>1-Math.max(...C.map(c=>dot(vec[i].v,c))));const t=ds.reduce((a,b)=>a+b,0);if(t<=1e-9)break;let x=r()*t,j=0;while((x-=ds[j])>0&&j<ds.length-1)j++;C.push(vec[live[j]].v.slice())}
+  const A=new Map();
+  for(let it=0;it<20;it++){
+    live.forEach(i=>{let b=0,bd=-2;C.forEach((c,j)=>{const d=dot(vec[i].v,c);if(d>bd){bd=d;b=j}});A.set(i,b)});
+    C.forEach((c,j)=>{const m=new Float64Array(D);let any=0;live.forEach(i=>{if(A.get(i)===j){any=1;for(let q=0;q<D;q++)m[q]+=vec[i].v[q]}});if(any){const n=Math.hypot(...m)||1;for(let q=0;q<D;q++)m[q]/=n;C[j]=m}});
+  }
+  const word=st=>{const m=orig.get(st);return m?[...m].sort((a,b)=>b[1]-a[1])[0][0]:st};
+  const labels=C.map((c,j)=>{const mem=live.filter(i=>A.get(i)===j);if(!mem.length)return'';const top=[...c].map((w,i)=>[w,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>word(vocab[x[1]]));return top.length?top.join(' · '):'Mixed'});
+  const used=new Map();labels.forEach((l,j)=>{if(!l)return;const n=(used.get(l)||0)+1;used.set(l,n);if(n>1)labels[j]=l+' ('+n+')'});
+  const g={};list.forEach((s,i)=>{g[s.id]=A.has(i)?labels[A.get(i)]:'Unsorted'});return g;
+}
+function regroup(quiet){const sp=items('spark').filter(s=>!s.archived);put({id:'meta-themes',kind:'meta',groups:groupSparks(sp),at:Date.now(),createdAt:(S.items.get('meta-themes')||{}).createdAt},quiet);if(!quiet)toast('Regrouped '+sp.length+' sparks')}
+function autoGroup(){const m=S.items.get('meta-themes'),sp=items('spark').filter(s=>!s.archived);if(!sp.length)return;const fresh=sp.filter(s=>!m||!(s.id in m.groups)).length;if(!m||Date.now()-m.at>20*36e5||fresh>=5){regroup(1);render()}}
+function resurface(sp){const now=Date.now(),r=rng(Math.floor(now/DAY));return sp.filter(s=>now-s.createdAt>3*DAY&&(!s.lastSeen||now-s.lastSeen>2*DAY)).map(s=>({s,x:(now-s.createdAt)/DAY/(1+(s.seen||0))*(.6+.8*r())})).sort((a,b)=>b.x-a.x).slice(0,2).map(o=>o.s)}
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+function sparkCard(s,resu){
+  const p=s.projectId&&S.items.get(s.projectId);let b='';
+  if(s.img)b+=`<img src="${esc(s.img)}" alt="">`;
+  if(s.audio)b+=`<audio controls src="${esc(s.audio)}"></audio>`;else if(s.type==='audio')b+=`<span class="chip">Audio: ${esc(s.name)}</span>`;
+  if(s.text&&s.text!==s.url)b+=`<p>${esc(s.text)}</p>`;
+  if(s.url&&/^https?:\/\//.test(s.url))b+=`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(host(s.url))}</a>`;
+  const opts='<option value="">Inbox</option>'+projects().map(q=>`<option value="${esc(q.id)}"${q.id===s.projectId?' selected':''}>${esc(q.name)}</option>`).join('');
+  const acts=resu?`<button type="button" class="sm" data-act="keep" data-id="${esc(s.id)}">Still good</button><button type="button" class="sm" data-act="start" data-id="${esc(s.id)}">Start a project</button><button type="button" class="sm" data-act="arch" data-id="${esc(s.id)}">Let it go</button>`
+    :`<select data-act="move" data-id="${esc(s.id)}" aria-label="Move to project">${opts}</select>${s.img&&s.projectId?`<button type="button" class="sm" data-act="pin" data-id="${esc(s.id)}">Pin to board</button>`:''}<button type="button" class="sm" data-act="del" data-id="${esc(s.id)}" aria-label="Delete spark">Delete</button>`;
+  return`<div class="sp">${b}<div class="meta"><span>${esc(ago(s.createdAt))}</span>${p&&!resu?'':p?`<span class="chip">${esc(p.name)}</span>`:''}${acts}</div></div>`;
+}
+function rJar(){
+  const sp=items('spark').filter(s=>!s.archived),m=S.items.get('meta-themes'),g=m&&m.groups||{};
+  const q=$('#sFind').value.trim().toLowerCase();
+  const shown=sp.filter(s=>!q||((s.text||'')+' '+(s.url||'')+' '+(s.name||'')).toLowerCase().includes(q));
+  const NEW='New since last grouping',cols=new Map();
+  shown.forEach(s=>{const l=g[s.id]||NEW;if(!cols.has(l))cols.set(l,[]);cols.get(l).push(s)});
+  const order=[...cols].sort((a,b)=>(b[0]===NEW)-(a[0]===NEW)||b[1].length-a[1].length);
+  $('#grpInfo').textContent=m?`${sp.length} sparks, grouped ${ago(m.at)}. Grouping runs again each day you open the jar.`:`${sp.length} sparks`;
+  $('#themes').innerHTML=order.length?order.map(([l,a])=>`<div class="card lift theme${l===NEW?' new':''}"><h3>${esc(l)}<span>${a.length}</span></h3>${a.map(s=>sparkCard(s)).join('')}</div>`).join('')
+    :S.ready?`<div class="card empty" style="column-span:all"><h2>${q?'Nothing matches that search':'Your jar is empty'}</h2><p class="mute">${q?'Try another word.':'Drop your first spark above, or load a sample studio to see every feature filled in.'}</p>${q?'':'<button type="button" class="pri" data-act="sample">Load sample studio</button>'}</div>`:'<p class="mute">Loading…</p>';
+  const rs=resurface(sp);
+  $('#resu').innerHTML=`<h3>From the back of the jar</h3>`+(rs.length?rs.map(s=>sparkCard(s,1)).join(''):`<p style="margin:0">Sparks older than three days come back here, oldest and least-seen first.</p>`);
+}
+function sparkAction(e){
+  const t=e.target.closest('[data-act]');if(!t||t.tagName==='SELECT'&&e.type==='click')return;
+  const s=S.items.get(t.dataset.id),a=t.dataset.act;
+  if(a==='sample')return loadSample();
+  if(!s)return;
+  if(a==='del')del(s.id);
+  if(a==='move')put({...s,projectId:t.value||null});
+  if(a==='keep'){put({...s,seen:(s.seen||0)+1,lastSeen:Date.now()});toast('Kept. It will come back later.')}
+  if(a==='arch'){put({...s,archived:true});toast('Archived')}
+  if(a==='start'){const p=newProject((s.text||s.name||'New project').split(/[.:\n]/)[0].slice(0,48));put({...s,projectId:p.id,seen:(s.seen||0)+1,lastSeen:Date.now()});toast('Started “'+p.name+'”')}
+  if(a==='pin'){loadImg(s.img).then(im=>{addBoard(im,s.text||s.name||'',s.projectId);toast('Pinned to the board')})}
+}
+$('#themes').addEventListener('click',sparkAction);$('#themes').addEventListener('change',sparkAction);$('#resu').addEventListener('click',sparkAction);
+$('#sFind').oninput=()=>rJar();
+$('#regroup').onclick=()=>regroup();
+let pend={};
+function showAttach(){const a=$('#attach');a.innerHTML=pend.img?`<img src="${esc(pend.img)}" alt="" style="height:56px;border-radius:6px"> <span>${esc(pend.name||'Image')}</span> <button type="button" class="sm" id="unAtt">Remove</button>`:pend.name?`<span class="chip">Audio: ${esc(pend.name)}</span> <button type="button" class="sm" id="unAtt">Remove</button>`:'';}
+$('#attach').onclick=e=>{if(e.target.id==='unAtt'){pend={};showAttach()}};
+async function attach(f){
+  if(!f)return;
+  try{
+    if(f.type.startsWith('image/')){const im=await loadImg(f);pend={img:thumb(im),palette:palette(pixels(im)),name:f.name}}
+    else if(f.type.startsWith('audio/')){pend={name:f.name,audio:f.size<=300000?await readURL(f):null};if(!pend.audio)toast('Audio over 300 KB is kept by name only in this prototype')}
+    else toast('That file type is not supported yet');
+  }catch(e){toast(e.message)}
+  showAttach();
+}
+$('#sFile').onchange=e=>{attach(e.target.files[0]);e.target.value=''};
+$('#sText').addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])][0];if(f){e.preventDefault();attach(f)}});
+const cap=$('#capForm');
+cap.addEventListener('dragover',e=>e.preventDefault());
+cap.addEventListener('drop',e=>{e.preventDefault();attach(e.dataTransfer.files[0])});
+$('#sText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();cap.requestSubmit()}});
+cap.onsubmit=e=>{
+  e.preventDefault();const text=$('#sText').value.trim();if(!text&&!pend.img&&!pend.name)return;
+  const url=(text.match(/https?:\/\/\S+/)||[])[0]||null;
+  const type=pend.img?'image':pend.name?'audio':url&&text===url?'link':'text';
+  put({id:uid(),kind:'spark',projectId:$('#sProj').value||null,type,text,url,img:pend.img||null,palette:pend.palette||null,audio:pend.audio||null,name:pend.name||null,seen:0});
+  $('#sText').value='';pend={};showAttach();toast('Spark added');$('#sText').focus();
+};
+function wireDict(){
+  const d=S.dict,b=$('#sMic');let on=false;
+  d.onFinal(({text})=>{const t=$('#sText');t.value=(t.value?t.value.replace(/\s*$/,' '):'')+text});
+  d.onState(({state})=>{on=state==='listening';b.textContent=on?'Stop':'Speak it';b.classList.toggle('pri',on)});
+  b.onclick=()=>{if(on){d.stop().catch(()=>{})}else d.start().catch(err=>{if(err&&err.code==='not_granted'){b.hidden=true}})};
+}
+
+/* ---------------- MOODBOARD ---------------- */
+async function addBoard(im,name,p){const px=pixels(im),st=stats(px),pal=palette(px);put({id:uid(),kind:'board',projectId:p,img:thumb(im,480),palette:pal,stats:st,keywords:keywords(st,pal,name),name:name||''})}
+function boardSummary(bi){
+  const pts=[];bi.forEach(b=>b.palette.forEach(c=>{const n=Math.max(1,Math.round(c.share*20)),rgb=[1,3,5].map(i=>parseInt(c.hex.slice(i,i+2),16));for(let i=0;i<n;i++)pts.push(rgb)}));
+  const pal=kmeans(pts,5,12);
+  const keys=['s','v','contrast','warm','edge'],st={};keys.forEach(k=>st[k]=bi.reduce((a,b)=>a+b.stats[k],0)/bi.length);
+  const kw=new Map();bi.forEach(b=>b.keywords.forEach(k=>kw.set(k,(kw.get(k)||0)+1)));
+  return{pal,st,kw:[...kw].sort((a,b)=>b[1]-a[1])};
+}
+const lum=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return .299*r+.587*g+.114*b};
+function rBoard(){
+  const p=curProj();
+  $('#bTitle').textContent=p?p.name+' moodboard':'Moodboard';
+  if(!p){$('#bItems').innerHTML='';$('#bFromJar').innerHTML='';$('#bSum').innerHTML=`<div class="card"><h3>Start with a project</h3><p class="mute">A board belongs to a project. Create one with “New project” at the top.</p></div>`;return}
+  const bi=items('board',p.id);
+  $('#bItems').innerHTML=bi.map(b=>`<figure><img src="${esc(b.img)}" alt="${esc(b.name)}"><figcaption><div class="sw">${b.palette.map(c=>`<i style="background:${esc(c.hex)};flex:${c.share}" title="${esc(c.hex)}"></i>`).join('')}</div><div>${b.keywords.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div><div><button type="button" class="sm" data-bdel="${esc(b.id)}">Remove</button></div></figcaption></figure>`).join('');
+  const onBoard=new Set(bi.map(b=>b.from));
+  const js=items('spark',p.id).filter(s=>s.img&&!onBoard.has(s.id));
+  $('#bFromJar').innerHTML=js.length?`<div class="card" style="margin-bottom:16px"><h3>Image sparks in this project</h3><div class="strip" style="margin-top:10px">${js.map(s=>`<figure><img src="${esc(s.img)}" alt=""><button type="button" class="sm" data-pin="${esc(s.id)}" style="width:100%;margin-top:4px">Pin</button></figure>`).join('')}</div></div>`:'';
+  if(!bi.length){$('#bSum').innerHTML=`<div class="card"><h3>Empty board</h3><p class="mute">Drop a few images and the board's palette, keywords and type pairing appear here.</p></div>`;return}
+  const{pal,st,kw}=boardSummary(bi),[hf,bf,mood]=fontPair(st);
+  const c0=pal[0]?pal[0].hex:'#222',c1=(pal.find(c=>Math.abs(lum(c.hex)-lum(c0))>140)||{hex:lum(c0)>128?'#111111':'#ffffff'}).hex,acc=(pal.slice(1).sort((a,b)=>b.share-a.share).find(c=>c.hex!==c1)||{hex:c1}).hex;
+  const css=':root{\n'+pal.map((c,i)=>`  --board-${i+1}: ${c.hex}; /* ${c.name} */`).join('\n')+`\n  --font-head: "${hf}";\n  --font-body: "${bf}";\n}`;
+  $('#bSum').innerHTML=`<div class="card"><h3>Board palette</h3><div class="bigsw" style="margin-top:10px">${pal.map(c=>`<div style="background:${esc(c.hex)};color:${lum(c.hex)>140?'#111':'#fff'}">${esc(c.hex)}<br>${esc(c.name)}</div>`).join('')}</div><div class="row" style="margin-top:10px"><button type="button" class="sm" id="cpCss">Copy as CSS variables</button></div></div>
+  <div class="card"><h3>Keywords</h3><div style="margin-top:8px">${kw.map(([k,n])=>`<span class="chip" style="font-size:${13+Math.min(6,n*2)}px">${esc(k)}</span>`).join('')}</div></div>
+  <div class="card"><h3>Type pairing</h3><p class="mute small" style="margin:4px 0 10px">The board reads as ${esc(mood)}.</p><div class="spec" style="background:${esc(c0)};color:${esc(c1)}"><h4 style="font-family:'${esc(hf)}',serif">${esc(p.name)}</h4><p style="font-family:'${esc(bf)}',sans-serif">${esc(hf)} for headings, ${esc(bf)} for text. <span style="color:${esc(acc)}">Accent from the board.</span></p></div></div>`;
+  $('#cpCss').onclick=()=>navigator.clipboard.writeText(css).then(()=>toast('Copied CSS variables'),()=>toast('Copy was blocked here'));
+}
+async function boardFiles(fs){const p=curProj();if(!p){toast('Create a project first');return}for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const im=await loadImg(f);addBoard(im,f.name,p.id)}catch(e){toast(e.message)}}}
+$('#bFile').onchange=e=>{boardFiles([...e.target.files]);e.target.value=''};
+const bd=$('#bDrop');bd.addEventListener('dragover',e=>{e.preventDefault();bd.classList.add('over')});bd.addEventListener('dragleave',()=>bd.classList.remove('over'));bd.addEventListener('drop',e=>{e.preventDefault();bd.classList.remove('over');boardFiles([...e.dataTransfer.files])});
+$('#bItems').onclick=e=>{const id=e.target.dataset.bdel;if(id)del(id)};
+$('#bFromJar').onclick=e=>{const s=S.items.get(e.target.dataset.pin);if(s)loadImg(s.img).then(im=>{const px=pixels(im),st=stats(px),pal=palette(px);put({id:uid(),kind:'board',projectId:s.projectId,img:s.img,palette:pal,stats:st,keywords:keywords(st,pal,s.text||''),name:s.text||'',from:s.id})})};
+
+/* ---------------- STUDIO ---------------- */
+const T={dur:25*60,left:25*60,run:false,last:0,h:0,start:0};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function drawT(){$('#tTime').textContent=fmt(T.left);$('#ringArc').setAttribute('stroke-dashoffset',(276.46*(1-T.left/T.dur)).toFixed(2));$('#tState').textContent=T.run?'Focusing':T.left<T.dur?'Paused':'Ready';$('#tGo').textContent=T.run?'Pause':T.left<T.dur?'Resume':'Start'}
+function tick(){const n=performance.now();T.left-=(n-T.last)/1000;T.last=n;if(T.left<=0){T.left=0;stopT();chime();finish()}drawT()}
+function stopT(){T.run=false;clearInterval(T.h)}
+$('#tGo').onclick=()=>{if(T.run){stopT();drawT();return}if(!curProj()){toast('Pick or create a project first');return}if(!T.start)T.start=Date.now();T.run=true;T.last=performance.now();T.h=setInterval(tick,250);drawT()};
+$('#tEnd').onclick=()=>{if(!T.start){toast('Start a session first');return}stopT();finish()};
+$('#durs').onclick=e=>{const d=+e.target.dataset.d;if(!d||T.run)return;T.dur=T.left=d*60;T.start=0;$$('#durs button').forEach(b=>b.classList.toggle('on',b===e.target));drawT()};
+function finish(){$('#leaveForm').hidden=false;$('#leaveNote').focus();drawT()}
+function saveSession(note){const p=curProj(),mins=Math.max(1,Math.round((T.dur-T.left)/60));if(p&&T.start)put({id:uid(),kind:'session',projectId:p.id,start:T.start,minutes:mins,note:note||''});T.start=0;T.left=T.dur;$('#leaveForm').hidden=true;$('#leaveNote').value='';drawT()}
+$('#leaveForm').onsubmit=e=>{e.preventDefault();saveSession($('#leaveNote').value.trim());toast('Snapshot saved')};
+$('#leaveSkip').onclick=()=>saveSession('');
+$('#focusBtn').onclick=()=>{const on=document.body.classList.toggle('focus');$('#focusBtn').textContent=on?'Leave focus':'Focus mode';try{if(on)document.documentElement.requestFullscreen().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
+const AU={ctx:null,nodes:[],gain:null};
+function ac(){if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;AU.ctx=new C();AU.gain=AU.ctx.createGain();AU.gain.connect(AU.ctx.destination)}AU.ctx.resume();AU.gain.gain.value=+$('#vol').value;return AU.ctx}
+function noise(ctx,brown){const n=ctx.sampleRate*4,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w*.25}const s=ctx.createBufferSource();s.buffer=b;s.loop=true;return s}
+function sound(kind){AU.nodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});AU.nodes=[];if(kind==='off')return;const ctx=ac();
+  if(kind==='brown'){const s=noise(ctx,1);s.connect(AU.gain);s.start();AU.nodes.push(s)}
+  if(kind==='rain'){const s=noise(ctx,0),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;lp.type='lowpass';lp.frequency.value=7000;s.connect(hp);hp.connect(lp);lp.connect(AU.gain);const b=noise(ctx,1),bg=ctx.createGain();bg.gain.value=.6;b.connect(bg);bg.connect(AU.gain);s.start();b.start();AU.nodes.push(s,b,hp,lp,bg)}
+  if(kind==='drone'){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;const g=ctx.createGain();g.gain.value=.25;lp.connect(g);g.connect(AU.gain);[110,164.8,220.5].forEach(f=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=(Math.random()-.5)*12;o.connect(lp);o.start();AU.nodes.push(o)});const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.07;lg.gain.value=250;l.connect(lg);lg.connect(lp.frequency);l.start();AU.nodes.push(l,lp,g,lg)}
+}
+function chime(){try{const ctx=ac();[660,880].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime+i*.25);g.gain.exponentialRampToValueAtTime(.3,ctx.currentTime+i*.25+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.25+1.2);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.25);o.stop(ctx.currentTime+i*.25+1.3)})}catch(e){}}
+$('#snd').onclick=e=>{const s=e.target.dataset.s;if(!s)return;try{sound(s)}catch(err){toast('Sound is blocked in this view')}$$('#snd button').forEach(b=>b.classList.toggle('on',b===e.target));pref.set('snd',s)};
+$('#vol').oninput=e=>{if(AU.gain)AU.gain.gain.value=+e.target.value;pref.set('vol',+e.target.value)};
+$('#vol').value=pref.get('vol',.4);
+function rStudio(){
+  const p=curProj();$('#stName').textContent=p?p.name:'Studio';
+  const ses=p?items('session',p.id):[],last=ses.find(s=>s.note);
+  const lastSpark=p&&items('spark',p.id)[0];
+  $('#leftOff').innerHTML=!p?`<h3>No project yet</h3><p>Create one at the top, then come back to focus on it.</p>`:last?`<h3>Where you left off, ${esc(ago(last.start))}</h3><blockquote>${esc(last.note)}</blockquote>${lastSpark?`<p class="small" style="margin:10px 0 0">Newest spark: ${esc((lastSpark.text||lastSpark.name||'an image').slice(0,90))}</p>`:''}`:`<h3>Fresh start</h3><p style="margin:6px 0 0">When you end a session you'll leave a one-line note here for next time.</p>`;
+  const wk=items('session').filter(s=>Date.now()-s.start<7*DAY),byP=new Map();wk.forEach(s=>byP.set(s.projectId,(byP.get(s.projectId)||0)+s.minutes));
+  const mx=Math.max(1,...byP.values());
+  $('#week').innerHTML=wk.length?`<p style="margin:0 0 8px"><b style="font:400 44px/1 var(--serif)">${wk.reduce((a,s)=>a+s.minutes,0)}</b> minutes over ${wk.length} sessions</p><div class="bars">${[...byP].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><b>${esc((S.items.get(k)||{name:'Deleted'}).name)}</b><span><i style="left:0;width:${v/mx*100}%"></i></span><em>${v}m</em></div>`).join('')}</div>`:'<p class="mute" style="margin:0">No sessions in the last seven days.</p>';
+  const bi=p?items('board',p.id):[];
+  $('#stBoard').innerHTML=bi.length?bi.map(b=>`<figure><img src="${esc(b.img)}" alt=""><div class="sw" style="margin-top:4px;height:10px">${b.palette.map(c=>`<i style="background:${esc(c.hex)};flex:${c.share}"></i>`).join('')}</div></figure>`).join(''):'<p class="mute" style="margin:0">This project has no board images yet.</p>';
+  drawT();
+}
+
+/* ---------------- TASTE MAP ---------------- */
+function standardize(X){const n=X.length,d=X[0].length,mu=new Array(d).fill(0),sd=new Array(d).fill(0);X.forEach(x=>x.forEach((v,k)=>mu[k]+=v/n));X.forEach(x=>x.forEach((v,k)=>sd[k]+=(v-mu[k])**2/n));return X.map(x=>x.map((v,k)=>sd[k]>1e-9?(v-mu[k])/Math.sqrt(sd[k]):0))}
+const sq=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return s};
+function tsne(X,perp,seed=3){
+  const n=X.length,r=rng(seed),D=X.map(a=>X.map(b=>sq(a,b))),P=X.map(()=>new Float64Array(n)),H=Math.log(perp);
+  for(let i=0;i<n;i++){let beta=1,lo=-Infinity,hi=Infinity;for(let t=0;t<60;t++){let s=0,sd=0;for(let j=0;j<n;j++){if(j===i)continue;const p=Math.exp(-D[i][j]*beta);P[i][j]=p;s+=p;sd+=D[i][j]*p}s=s||1e-12;const h=Math.log(s)+beta*sd/s;for(let j=0;j<n;j++)P[i][j]/=s;const df=h-H;if(Math.abs(df)<1e-5)break;if(df>0){lo=beta;beta=hi===Infinity?beta*2:(beta+hi)/2}else{hi=beta;beta=lo===-Infinity?beta/2:(beta+lo)/2}}}
+  const Pij=X.map((_,i)=>X.map((_,j)=>Math.max((P[i][j]+P[j][i])/(2*n),1e-12)));
+  const gauss=()=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+  const Y=X.map(()=>[gauss()*1e-2,gauss()*1e-2]),V=X.map(()=>[0,0]),G=X.map(()=>[1,1]);
+  const LR=Math.max(10,n/4);for(let it=0;it<1000;it++){
+    const ex=it<120?4:1,mom=it<250?.5:.8,num=X.map(()=>new Float64Array(n));let Z=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const q=1/(1+(Y[i][0]-Y[j][0])**2+(Y[i][1]-Y[j][1])**2);num[i][j]=num[j][i]=q;Z+=2*q}
+    const Gr=X.map((_,i)=>{let gx=0,gy=0;for(let j=0;j<n;j++){if(i===j)continue;const m=(ex*Pij[i][j]-num[i][j]/Z)*num[i][j];gx+=4*m*(Y[i][0]-Y[j][0]);gy+=4*m*(Y[i][1]-Y[j][1])}return[gx,gy]});
+    for(let i=0;i<n;i++)for(let k=0;k<2;k++){const g=Gr[i][k];G[i][k]=Math.sign(g)!==Math.sign(V[i][k])?G[i][k]+.2:Math.max(.01,G[i][k]*.8);V[i][k]=mom*V[i][k]-LR*G[i][k]*g;Y[i][k]+=V[i][k]}
+    const cx=Y.reduce((a,y)=>a+y[0],0)/n,cy=Y.reduce((a,y)=>a+y[1],0)/n;Y.forEach(y=>{y[0]-=cx;y[1]-=cy});
+  }
+  return Y;
+}
+function pca(X){const n=X.length,d=X[0].length;const comps=[];const r=rng(5);
+  for(let c=0;c<2;c++){let v=Array.from({length:d},()=>r()-.5);for(let it=0;it<60;it++){const w=new Array(d).fill(0);X.forEach(x=>{const p=x.reduce((a,b,k)=>a+b*v[k],0);x.forEach((b,k)=>w[k]+=p*b)});comps.forEach(u=>{const p=w.reduce((a,b,k)=>a+b*u[k],0);w.forEach((_,k)=>w[k]-=p*u[k])});const nr=Math.hypot(...w)||1;v=w.map(x=>x/nr)}comps.push(v)}
+  return X.map(x=>comps.map(u=>x.reduce((a,b,k)=>a+b*u[k],0)))}
+function norm01(Y){const xs=Y.map(y=>y[0]),ys=Y.map(y=>y[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);return Y.map(y=>[(y[0]-a)/((b-a)||1),(y[1]-c)/((d-c)||1)])}
+let TC={key:'',Y:[],Z:[]},tSel=null;
+const RC={2:'#ff3b1f',1:'#ffffff',0:'#5c5f80','-1':'#5c5cff','-2':'#1d1dff'};
+const RL={2:'Love',1:'Like',0:'Neutral','-1':'Not really','-2':'Dislike'};
+function tasteModel(){
+  const refs=items('ref').sort((a,b)=>a.createdAt-b.createdAt),proj=$('#tProj').value,key=refs.map(r=>r.id).join()+proj;
+  if(key!==TC.key&&refs.length){const Z=standardize(refs.map(r=>r.f));let Y;if(refs.length<3)Y=refs.map((_,i)=>[i,i%2]);else if(proj==='tsne'&&refs.length>=6)Y=tsne(Z,Math.max(2,Math.min(12,(refs.length-1)/3)));else Y=pca(Z);TC={key,Y:norm01(Y),Z}}
+  if(!refs.length)TC={key:'',Y:[],Z:[]};
+  const rated=refs.map((r,i)=>[r,i]).filter(([r])=>r.rating!=null);
+  const ds=[];for(let i=0;i<TC.Z.length;i++)for(let j=i+1;j<TC.Z.length;j++)ds.push(Math.sqrt(sq(TC.Z[i],TC.Z[j])));ds.sort((a,b)=>a-b);const h=ds[Math.floor(ds.length/2)]||1;
+  const pred=refs.map((r,i)=>{if(r.rating!=null||rated.length<2)return null;let sw=0,s=0;rated.forEach(([q,j])=>{const w=Math.exp(-sq(TC.Z[i],TC.Z[j])/(2*h*h));sw+=w;s+=w*q.rating});return sw>1e-9?s/sw:null});
+  return{refs,rated,pred};
+}
+function drawMap(){
+  const svg=$('#tMap');if(view!=='taste')return;const{refs,pred}=tasteModel();const W=svg.clientWidth||640,H=Math.round(Math.max(320,Math.min(560,W*.68)));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  if(!refs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#7f82d8" text-anchor="middle" font-size="14" font-family="JetBrains Mono">Add references to see your map</text>`;return}
+  const R=Math.max(18,Math.min(34,W/22)),pad=R+14,P=TC.Y.map(([x,y])=>[pad+x*(W-2*pad),pad+y*(H-2*pad)]);
+  let tx=0,ty=0,tw=0;refs.forEach((r,i)=>{const v=r.rating!=null?r.rating:null;if(v>0){tx+=P[i][0]*v;ty+=P[i][1]*v;tw+=v}});
+  const star=tw?`<g transform="translate(${tx/tw},${ty/tw})"><circle r="${R*2.6}" fill="url(#tg)"/><path d="M-16 0H16M0-16V16" stroke="#ff3b1f"/><circle r="5" fill="none" stroke="#ff3b1f"/><text y="-${R*0.9+8}" text-anchor="middle" fill="#ff3b1f" style="text-shadow:0 0 10px rgba(255,59,31,.4)" font-family="JetBrains Mono" font-size="12" font-size="13" font-family="DM Sans">Your taste centre</text></g>`:'';
+  svg.innerHTML=`<defs><radialGradient id="tg"><stop offset="0" stop-color="#2b2bff" stop-opacity=".35"/><stop offset="1" stop-color="#2b2bff" stop-opacity="0"/></radialGradient><filter id="ds" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#2b2bff" flood-opacity=".55"/></filter>${refs.map((r,i)=>`<clipPath id="tc${i}"><circle cx="${P[i][0]}" cy="${P[i][1]}" r="${R}"/></clipPath>`).join('')}</defs>${star}`+refs.map((r,i)=>{
+    const[x,y]=P[i],v=r.rating!=null?r.rating:pred[i]!=null?Math.max(-2,Math.min(2,Math.round(pred[i]))):null,col=v==null?'#3a3c55':RC[v],dash=r.rating==null?' stroke-dasharray="5 4"':'',sel=r.id===tSel;
+    return`<g data-ref="${esc(r.id)}" filter="url(#ds)"><image href="${esc(r.img)}" x="${x-R}" y="${y-R}" width="${2*R}" height="${2*R}" preserveAspectRatio="xMidYMid slice" clip-path="url(#tc${i})"/><circle class="hit" cx="${x}" cy="${y}" r="${R+3}" fill="transparent" stroke="${sel?'#fff':col}" stroke-width="${sel?5:4}"${dash}/>${r.rating==null&&pred[i]!=null?`<text x="${x}" y="${y+R+16}" text-anchor="middle" fill="#9a9cd6" font-size="12" font-family="JetBrains Mono">${pred[i]>0?'+':''}${pred[i].toFixed(1)}</text>`:''}</g>`}).join('');
+}
+/* ---------------- wire field ---------------- */
+{
+  const cv=$('#space'),g=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  let W=0,H=0,dpr=1,P=[],N=[],mx=0,my=0,tx=0,ty=0,sy=0;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    const r=rng(17),n=Math.round(Math.min(260,W*H/5200));
+    P=Array.from({length:n},()=>{const z=r();return{x:r()*W,y:r()*H,z,s:z<.5?1:z<.85?1.6:2.4,vx:(r()-.5)*.08*(.2+z),vy:(-.03-r()*.08)*(.2+z),c:r()<.06?'43,43,255':r()<.03?'255,59,31':'22,22,22',a:.12+z*.45}});
+    N=Array.from({length:Math.round(Math.min(16,W/90))},(_,i)=>({x:r()*W,y:r()*H,z:.5+r()*.5,ph:r()*6.3,k:r()<.25}));}
+  function frame(t){
+    tx+=(mx-tx)*.05;ty+=(my-ty)*.05;g.clearRect(0,0,W,H);
+    const q=N.map(n=>{const d=n.z*n.z;return[n.x+Math.sin(t/7000+n.ph)*24+tx*-80*d,((n.y+Math.cos(t/9000+n.ph)*24+ty*-50*d-sy*.3*d)%(H+40)+H+40)%(H+40)-20,n]});
+    g.lineWidth=.7;
+    for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const[a,b]=q[i],[c,d]=q[j],dd=Math.hypot(a-c,b-d);if(dd<W*.28){g.strokeStyle=`rgba(22,22,22,${(.22*(1-dd/(W*.28))).toFixed(3)})`;g.beginPath();g.moveTo(a,b);g.bezierCurveTo((a+c)/2,b+30,(a+c)/2,d-30,c,d);g.stroke()}}
+    g.font='11px "JetBrains Mono",monospace';
+    q.forEach(([x,y,n])=>{g.strokeStyle=n.k?'rgba(43,43,255,.8)':'rgba(22,22,22,.55)';g.beginPath();g.moveTo(x-6,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y+6);g.stroke();g.strokeRect(x-2.5,y-2.5,5,5);g.fillStyle=n.k?'rgba(43,43,255,.85)':'rgba(22,22,22,.45)';g.fillText(`x.${Math.round(x)} y.${Math.round(y)}`,x+9,y-7)});
+    P.forEach(p=>{if(!RM.matches){p.x+=p.vx;p.y+=p.vy;if(p.y<-6){p.y=H+6;p.x=Math.random()*W}if(p.x<-6)p.x=W+6;if(p.x>W+6)p.x=-6}
+      const d=p.z*p.z,x=Math.round(p.x+tx*-60*d),y=Math.round(((p.y+ty*-40*d-sy*.25*d)%(H+12)+H+12)%(H+12)-6);
+      g.fillStyle=`rgba(${p.c},${p.a.toFixed(3)})`;g.fillRect(x,y,p.s,p.s)});
+    if(!RM.matches)requestAnimationFrame(frame);
+  }
+  addEventListener('resize',()=>{size();if(RM.matches)frame(0)});
+  addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5});
+  addEventListener('scroll',()=>{sy=scrollY;if(RM.matches)frame(0)},{passive:true});
+  size();requestAnimationFrame(frame);
+  if(!RM.matches)document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card.lift,.mas figure');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(1000px) rotateX(${(-y*2.4).toFixed(2)}deg) rotateY(${(x*2.4).toFixed(2)}deg)`;c.onpointerleave=()=>{c.style.transform=''}});
+}
+
+const tro=new ResizeObserver(()=>drawMap());tro.observe($('#tMap'));
+function pearson(a,b){const n=a.length,ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;let s=0,sa=0,sb=0;for(let i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2}return sa&&sb?s/Math.sqrt(sa*sb):0}
+function rTaste(){
+  const{refs,rated,pred}=tasteModel();drawMap();
+  $('#tRefs').innerHTML=refs.map((r,i)=>`<div class="ref${r.id===tSel?' sel':''}"><img src="${esc(r.img)}" alt="" data-tsel="${esc(r.id)}"><div class="rate">${[2,1,0,-1,-2].map(v=>`<button type="button" data-rate="${v}" data-id="${esc(r.id)}" class="${r.rating===v?'on':''}" title="${RL[v]}" aria-label="${RL[v]}">${v>0?'+'+v:v}</button>`).join('')}</div></div>`).join('');
+  const F=[['Saturation',15,'saturated colour','muted colour'],['Brightness',16,'bright images','dark images'],['Contrast',17,'high contrast','low contrast'],['Warmth',18,'warm hues','cool hues'],['Detail',19,'busy, detailed images','calm, minimal images'],['Colourfulness',20,'colourful images','restrained colour']];
+  let lean='';
+  if(rated.length>=4){const rs=rated.map(([r])=>r.rating),cs=F.map(f=>[f,pearson(rated.map(([r])=>r.f[f[1]]),rs)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+    const top=cs.filter(c=>Math.abs(c[1])>.25).slice(0,3);
+    lean=`<div class="card"><h3>What you lean towards</h3><p style="margin:6px 0 12px">${top.length?'You tend to rate '+top.map(([f,c])=>`<b>${c>0?f[2]:f[3]}</b>`).join(', ')+' higher.':'No strong pattern yet. Rate a few more.'}</p><div class="bars">${cs.map(([f,c])=>`<div class="bar"><b style="font-weight:500">${f[0]}</b><span><i class="${c<0?'neg':''}" style="left:${c<0?50+c*50:50}%;width:${Math.abs(c)*50}%"></i></span><em>${c>0?'+':''}${c.toFixed(2)}</em></div>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Pearson r between your rating and each feature, from ${rated.length} ratings.</p></div>`;
+    const loved=rated.filter(([r])=>r.rating>0),pts=[];loved.forEach(([r])=>(r.palette||[]).forEach(c=>{const rgb=[1,3,5].map(i=>parseInt(c.hex.slice(i,i+2),16));for(let k=0;k<Math.max(1,Math.round(c.share*10));k++)pts.push(rgb)}));
+    if(pts.length)lean+=`<div class="card"><h3>Your loved palette</h3><div class="bigsw" style="margin-top:10px;min-height:80px">${kmeans(pts,5).map(c=>`<div style="background:${esc(c.hex)};color:${lum(c.hex)>140?'#111':'#fff'}">${esc(c.hex)}</div>`).join('')}</div></div>`;
+  }else lean=`<div class="card"><h3>What you lean towards</h3><p class="mute" style="margin:6px 0 0">Rate at least four references and this fills in.</p></div>`;
+  const s=refs.find(r=>r.id===tSel),si=refs.indexOf(s);
+  const sel=s?`<div class="card"><img src="${esc(s.img)}" alt="" style="width:100%;border-radius:10px;max-height:220px;object-fit:cover"><p style="margin:8px 0">${s.rating!=null?'You rated this <b>'+RL[s.rating]+'</b>.':pred[si]!=null?'Predicted rating <b>'+(pred[si]>0?'+':'')+pred[si].toFixed(1)+'</b> from similar images.':'Not rated yet.'}</p><button type="button" class="sm" data-tdel="${esc(s.id)}">Remove reference</button></div>`:'';
+  $('#tSide').innerHTML=sel+lean+`<div class="card small mute">${refs.length} references, ${rated.length} rated. ${refs.length&&refs.length<6?'t-SNE starts at six references; PCA is used until then.':''}</div>`;
+}
+$('#tProj').onchange=()=>rTaste();
+$('#tFile').onchange=async e=>{for(const f of e.target.files){try{const im=await loadImg(f),px=pixels(im);put({id:uid(),kind:'ref',img:thumb(im,240,.75),f:feats(px),palette:palette(px),rating:null,name:f.name},1)}catch(err){toast(err.message)}}e.target.value='';render()};
+function tClick(e){const g=e.target.closest('[data-ref]'),r=e.target.dataset;
+  if(g){tSel=g.dataset.ref;rTaste();return}
+  if(r.tsel){tSel=r.tsel;rTaste();return}
+  if(r.rate!=null&&r.id){const it=S.items.get(r.id);const v=+r.rate;put({...it,rating:it.rating===v?null:v});return}
+  if(r.tdel){tSel=null;del(r.tdel)}}
+$('#tMap').onclick=tClick;$('#tRefs').onclick=tClick;$('#tSide').onclick=tClick;
+
+/* ---------------- SKETCH TO SEED ---------------- */
+let MM=null,mSel=null,kBlob=null,kImg=null,saveT=0;
+const nid=()=>Math.random().toString(36).slice(2,8);
+function saveMap(now){clearTimeout(saveT);const go=()=>{if(MM)put(JSON.parse(JSON.stringify(MM)),1)};if(now)go();else saveT=setTimeout(go,500)}
+function newMap(title,nodes,img){MM={id:uid(),kind:'map',projectId:pid,title:title||'Untitled map',nodes,createdAt:Date.now()};mSel=nodes[0]&&nodes[0].id;saveMap(1);render()}
+function detectLines(im){
+  const[w0,h0]=dims(im),W=Math.min(700,w0),s=W/w0,H=Math.round(h0*s),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data,gray=new Float32Array(W*H);for(let i=0;i<W*H;i++)gray[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let rs=0;for(let x=0;x<W;x++){rs+=gray[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+rs}}
+  const r=15,ink=new Uint8Array(W*H),mx=Math.round(W*.03),my=Math.round(H*.03);
+  for(let y=my;y<H-my;y++)for(let x=mx;x<W-mx;x++){const x0=Math.max(0,x-r),x1=Math.min(W,x+r+1),y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0));if(gray[y*W+x]<m-12)ink[y*W+x]=1}
+  const row=new Float32Array(H);for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)n+=ink[y*W+x];row[y]=n}
+  const sm=row.map((v,y)=>(row[y-1]||0)/4+v/2+(row[y+1]||0)/4),th=Math.max(3,W*.012);
+  let bands=[],cur=null;for(let y=0;y<H;y++){if(sm[y]>th){if(!cur)cur=[y,y];cur[1]=y}else if(cur){bands.push(cur);cur=null}}if(cur)bands.push(cur);
+  const mg=[];bands.forEach(b=>{const l=mg[mg.length-1];if(l&&b[0]-l[1]<5)l[1]=b[1];else mg.push(b.slice())});
+  bands=mg.filter(b=>b[1]-b[0]>=7).slice(0,40);
+  const boxes=bands.map(([y0,y1])=>{const col=new Uint16Array(W);for(let y=y0;y<=y1;y++)for(let x=0;x<W;x++)col[x]+=ink[y*W+x];let a=0,b=W-1;while(a<W&&col[a]<2)a++;while(b>a&&col[b]<2)b--;return{x:a,y:y0,w:b-a+1,h:y1-y0+1}}).filter(b=>b.w>W*.04);
+  return{c,boxes,W,H};
+}
+function boxesToNodes(c,boxes,W){
+  const xs=[...new Set(boxes.map(b=>b.x))].sort((a,b)=>a-b),lv=[];xs.forEach(x=>{if(!lv.length||x-lv[lv.length-1]>W*.04)lv.push(x)});
+  const level=x=>{let l=0;lv.forEach((v,i)=>{if(x>=v-W*.02)l=i});return l};
+  const out=[],stack=[];
+  boxes.forEach((b,i)=>{const cc=document.createElement('canvas'),sc=Math.min(1,44/b.h,320/b.w);cc.width=Math.max(1,Math.round(b.w*sc));cc.height=Math.max(1,Math.round(b.h*sc));cc.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,cc.width,cc.height);
+    const n={id:nid(),parent:null,label:'Line '+(i+1),crop:cc.toDataURL('image/jpeg',.6),raw:1};
+    if(i===0){out.push(n);stack.length=0;stack.push([-1,n]);return}
+    const L=level(b.x);while(stack.length>1&&stack[stack.length-1][0]>=L)stack.pop();n.parent=stack[stack.length-1][1].id;stack.push([L,n]);out.push(n)});
+  return out;
+}
+function drawK(c,boxes){const k=$('#kCan');k.width=c.width;k.height=c.height;const g=k.getContext('2d');g.drawImage(c,0,0);g.lineWidth=2;g.strokeStyle='#ff5a36';g.fillStyle='#ff5a3622';boxes.forEach(b=>{g.fillRect(b.x,b.y,b.w,b.h);g.strokeRect(b.x,b.y,b.w,b.h)})}
+$('#kFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await loadImg(f);kImg=im;
+  const cv=document.createElement('canvas'),[w,h]=dims(im),s=Math.min(1,1600/Math.max(w,h));cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);kBlob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+  const{c,boxes,W}=detectLines(im);drawK(c,boxes);
+  $('#kInfo').textContent=boxes.length?`Found ${boxes.length} lines. Each one is a node; click a node on the map to type its text.${S.sample?' Or let Claude read the handwriting.':''}`:'No lines of writing found. Try a sharper, evenly lit photo, or type an outline below.';
+  if(boxes.length)newMap((f.name||'Notebook page').replace(/\.[a-z]+$/i,''),boxesToNodes(c,boxes,W))}catch(err){toast(err.message)}};
+function outlineToNodes(t){const lines=t.split('\n').filter(l=>l.trim());const out=[],st=[];
+  lines.forEach(l=>{const m=l.replace(/\t/g,'    ').match(/^(\s*)([-*•>]+\s*)?(.*)$/);const ind=m[1].length+(m[2]?m[2].replace(/\s/g,'').length*2:0);const n={id:nid(),parent:null,label:m[3].trim()};
+    while(st.length&&st[st.length-1][0]>=ind)st.pop();if(st.length)n.parent=st[st.length-1][1].id;else if(out.length){n.parent=out[0].id}st.push([ind,n]);out.push(n)});return out}
+$('#kOutForm').onsubmit=e=>{e.preventDefault();const n=outlineToNodes($('#kText').value);if(!n.length){toast('Type an outline first');return}newMap(n[0].label,n)};
+$('#kClaude').onclick=async()=>{if(!kBlob||!S.sample){toast('Choose a notebook photo first');return}const b=$('#kClaude');b.disabled=true;b.textContent='Reading…';
+  try{const v=await S.sample.json('Read this photo of a handwritten notebook page and turn it into a mind map. Use the page\'s own structure (indents, arrows, bubbles, underlined headings). Reply with JSON only, shaped {"title": string, "root": {"label": string, "children": [ {"label": string, "children": [...]} ]}}. Keep each label under 8 words, in the writer\'s words. If a word is unreadable, write [?].',{images:[kBlob],modelTier:'default'});
+    const nodes=[];const walk=(o,p,d)=>{if(!o||d>6||nodes.length>80)return;const n={id:nid(),parent:p,label:String(o.label||'').slice(0,80)||'…'};nodes.push(n);(Array.isArray(o.children)?o.children:[]).forEach(c=>walk(c,n.id,d+1))};walk(v&&v.root,null,0);
+    if(nodes.length){newMap(String(v.title||nodes[0].label).slice(0,80),nodes);toast('Claude read '+nodes.length+' ideas')}else toast('Claude could not find a structure on that page')}
+  catch(err){toast(err&&err.code==='not_granted'?'Claude access was declined':'Claude could not read it: '+(err&&err.message||err))}
+  b.disabled=false;b.textContent='Read handwriting with Claude'};
+function layoutMap(nodes){
+  const kids=new Map();nodes.forEach(n=>{if(n.parent){if(!kids.has(n.parent))kids.set(n.parent,[]);kids.get(n.parent).push(n)}});
+  const root=nodes.find(n=>!n.parent)||nodes[0];const leaves=n=>{const k=kids.get(n.id)||[];return k.length?k.reduce((a,c)=>a+leaves(c),0):1};
+  const pos=new Map(),RD=170;
+  const place=(n,a0,a1,d)=>{const a=(a0+a1)/2;pos.set(n.id,[Math.cos(a)*RD*d,Math.sin(a)*RD*d,d]);const k=kids.get(n.id)||[],tot=k.reduce((s,c)=>s+leaves(c),0);let s0=a0;k.forEach(c=>{const w=(a1-a0)*leaves(c)/tot;place(c,s0,s0+w,d+1);s0+=w})};
+  if(root)place(root,-Math.PI,Math.PI,0);return{pos,kids,root};
+}
+function rSeed(){
+  const maps=items('map');$('#kClaude').hidden=!S.sample;
+  if(MM&&!S.items.has(MM.id)&&S.mode==='db'&&!S.q.has(MM.id))MM=null;
+  if(!MM&&maps.length){MM=JSON.parse(JSON.stringify(maps[0]));mSel=null}
+  $('#kMaps').innerHTML=maps.length>1?`<select id="kPick" aria-label="Open map">${maps.map(m=>`<option value="${esc(m.id)}"${MM&&m.id===MM.id?' selected':''}>${esc(m.title)}</option>`).join('')}</select>`:'';
+  const tI=$('#kTitle');if(document.activeElement!==tI)tI.value=MM?MM.title:'';
+  drawMM();rEd();
+}
+function drawMM(){
+  const svg=$('#kMap');if(!MM||!MM.nodes.length){svg.setAttribute('width',300);svg.setAttribute('height',160);svg.innerHTML='<text x="150" y="85" text-anchor="middle" fill="currentColor" font-size="15">Your mind map appears here</text>';return}
+  const{pos}=layoutMap(MM.nodes),pts=[...pos.values()];const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x0=Math.min(...xs)-150,x1=Math.max(...xs)+150,y0=Math.min(...ys)-50,y1=Math.max(...ys)+50;
+  svg.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);const cw=$('.mmWrap').clientWidth||600,sc=Math.min(1.2,cw/(x1-x0));svg.setAttribute('width',Math.round(Math.max(cw,(x1-x0)*Math.max(sc,.55))));svg.setAttribute('height',Math.round((y1-y0)*Math.max(sc,.55)));
+  const ink=getComputedStyle(document.body).color;
+  const edges=MM.nodes.filter(n=>n.parent&&pos.has(n.parent)&&pos.has(n.id)).map(n=>{const[a,b]=pos.get(n.parent),[c,d]=pos.get(n.id);return`<path d="M${a} ${b} Q${(a+c)/2} ${b} ${c} ${d}" fill="none" stroke="#161616" stroke-opacity=".6" stroke-width="1"/>`}).join('');
+  const nodes=MM.nodes.filter(n=>pos.has(n.id)).map(n=>{const[x,y,d]=pos.get(n.id),sel=n.id===mSel,useCrop=n.raw&&n.crop;const w=useCrop?150:Math.min(240,Math.max(60,n.label.length*8+24)),h=useCrop?40:36;const fill=d===0?'#161616':d===1?'#2b2bff':'#f6f6f3',tc=d<2?'#fff':'#161616';
+    return`<g class="n" data-n="${esc(n.id)}" transform="translate(${x},${y})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${d===0?18:4}" fill="${fill}" stroke="${sel?'#ff3b1f':'#161616'}" stroke-width="${sel?4:1}" filter="url(#ms)"/>${useCrop?`<image href="${esc(n.crop)}" x="${-w/2+6}" y="${-h/2+4}" width="${w-12}" height="${h-8}" preserveAspectRatio="xMidYMid meet"/>`:`<text text-anchor="middle" dy="5" fill="${tc}" font-size="14" font-family="${d<2?'Inter':'JetBrains Mono'}" font-weight="400">${esc(n.label.length>28?n.label.slice(0,27)+'…':n.label)}</text>`}</g>`}).join('');
+  svg.innerHTML='<defs><filter id="ms" x="-30%" y="-50%" width="160%" height="220%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".12"/></filter></defs>'+edges+nodes;
+}
+function rEd(){
+  const ed=$('#kEd');if(!MM){ed.innerHTML='<p class="mute" style="margin:0">Choose a photo or type an outline to plant a map.</p>';return}
+  const n=MM.nodes.find(x=>x.id===mSel);const lab=$('#kLabel');
+  if(lab&&document.activeElement===lab&&n&&lab.dataset.id===n.id)return;
+  ed.innerHTML=n?`${n.crop?`<img src="${esc(n.crop)}" alt="Handwriting for this node" style="max-height:44px;max-width:100%;background:#fff;border-radius:6px">`:''}<label for="kLabel" class="small mute">Node text</label><input type="text" id="kLabel" data-id="${esc(n.id)}" value="${esc(n.raw?'':n.label)}" placeholder="${esc(n.raw?'Type what this line says':'')}"><div class="row"><button type="button" class="sm" data-k="child">Add child</button><button type="button" class="sm" data-k="sib"${n.parent?'':' disabled'}>Add sibling</button><button type="button" class="sm" data-k="spark">Send to Spark Jar</button><button type="button" class="sm" data-k="del"${n.parent?'':' disabled'}>Delete branch</button></div>`
+    :`<div class="row"><span class="mute">Click a node to edit it.</span><button type="button" class="sm" data-k="leaves">Send all leaf ideas to Spark Jar</button><button type="button" class="sm" data-k="delmap">Delete this map</button></div>`;
+}
+$('#kMap').onclick=e=>{const g=e.target.closest('[data-n]');mSel=g?g.dataset.n:null;drawMM();rEd();const l=$('#kLabel');if(l)l.focus()};
+$('#kEd').addEventListener('input',e=>{if(e.target.id!=='kLabel')return;const n=MM.nodes.find(x=>x.id===e.target.dataset.id);if(!n)return;n.label=e.target.value||'…';n.raw=e.target.value?0:n.raw;drawMM();saveMap()});
+$('#kEd').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k||!MM)return;const n=MM.nodes.find(x=>x.id===mSel);
+  if(k==='child'||k==='sib'){const m={id:nid(),parent:k==='child'?n.id:n.parent,label:'New idea'};MM.nodes.push(m);mSel=m.id;saveMap(1);drawMM();rEd();const l=$('#kLabel');l.value='';l.focus();return}
+  if(k==='del'){const kill=new Set([n.id]);let ch=1;while(ch){ch=0;MM.nodes.forEach(x=>{if(x.parent&&kill.has(x.parent)&&!kill.has(x.id)){kill.add(x.id);ch=1}})}MM.nodes=MM.nodes.filter(x=>!kill.has(x.id));mSel=null;saveMap(1)}
+  if(k==='spark'){put({id:uid(),kind:'spark',projectId:MM.projectId||null,type:'text',text:n.label,seen:0},1);toast('Sent to Spark Jar')}
+  if(k==='leaves'){const par=new Set(MM.nodes.map(x=>x.parent));const lv=MM.nodes.filter(x=>!par.has(x.id)&&x.parent&&!x.raw);putMany(lv.map(x=>({id:uid(),kind:'spark',projectId:MM.projectId||null,type:'text',text:x.label,seen:0})));toast('Sent '+lv.length+' ideas to Spark Jar')}
+  if(k==='delmap'){const id=MM.id;MM=null;del(id);return}
+  drawMM();rEd()});
+$('#kTitle').oninput=e=>{if(MM){MM.title=e.target.value||'Untitled map';saveMap()}};
+$('#kMaps').onchange=e=>{const m=S.items.get(e.target.value);if(m){MM=JSON.parse(JSON.stringify(m));mSel=null;rSeed()}};
+
+/* ---------------- MODEL / SAMPLE ---------------- */
+function rModel(){const k=['project','spark','board','session','ref','map'],L={project:'Projects',spark:'Sparks',board:'Board items',session:'Sessions',ref:'References',map:'Seed maps'};
+  $('#counts').innerHTML=`<table><tr><th>Kind</th><th>Items</th></tr>${k.map(x=>`<tr><td>${L[x]}</td><td>${items(x).length}</td></tr>`).join('')}</table>`;
+  if(!rModel.tex&&window.katex){rModel.tex=1;$$('.tex').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:!el.dataset.inline,throwOnError:false})}catch(e){el.textContent=el.dataset.tex}})}}
+$('#copyJson').onclick=()=>navigator.clipboard.writeText(JSON.stringify([...S.items.values()],null,1)).then(()=>toast('Copied all data as JSON'),()=>toast('Copy was blocked here'));
+$('#loadSample').onclick=()=>loadSample();
+$('#clearSample').onclick=()=>{const a=[...S.items.values()].filter(i=>i.sample);a.forEach(i=>{S.items.delete(i.id);write(i.id)});if(MM&&MM.sample)MM=null;TC.key='';render();toast('Removed '+a.length+' sample items')};
+function art(style,seed){
+  const c=document.createElement('canvas');c.width=240;c.height=180;const g=c.getContext('2d'),r=rng(seed),W=240,H=180;
+  const grad=(cs)=>{const q=g.createLinearGradient(0,0,0,H);cs.forEach((x,i)=>q.addColorStop(i/(cs.length-1),x));g.fillStyle=q;g.fillRect(0,0,W,H)};
+  if(style==='sunset'){grad(['#3d1d5c','#ff6b3d','#ffd166']);g.fillStyle='#fff3b0';g.beginPath();g.arc(120+r()*60-30,120,30+r()*10,0,7);g.fill();g.fillStyle='#2a1238';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=20)g.lineTo(x,130+r()*25);g.lineTo(W,H);g.fill()}
+  if(style==='ocean'){grad(['#bfe6ff','#2f7fd8','#0a2a6b']);for(let i=0;i<7;i++){g.strokeStyle=`rgba(255,255,255,${.2+r()*.4})`;g.lineWidth=2+r()*3;g.beginPath();const y=60+i*17;for(let x=0;x<=W;x+=6)g.lineTo(x,y+Math.sin(x/18+i+r())*5);g.stroke()}}
+  if(style==='grid'){g.fillStyle='#f4f1e8';g.fillRect(0,0,W,H);const cols=['#d62828','#1d3dbf','#f2c200','#f4f1e8','#f4f1e8'];for(let i=0;i<8;i++){g.fillStyle=cols[Math.floor(r()*cols.length)];g.fillRect(Math.floor(r()*6)*40,Math.floor(r()*5)*36,40+Math.floor(r()*2)*40,36)}g.fillStyle='#111';for(let x=0;x<=W;x+=40)g.fillRect(x-2,0,5,H);for(let y=0;y<=H;y+=36)g.fillRect(0,y-2,W,5)}
+  if(style==='pastel'){g.fillStyle='#fbf3f6';g.fillRect(0,0,W,H);['#ffc8dd','#bde0fe','#cdeac0','#e4c1f9','#fff1b5'].forEach(col=>{g.fillStyle=col;g.beginPath();g.ellipse(r()*W,r()*H,30+r()*40,25+r()*30,r()*3,0,7);g.fill()})}
+  if(style==='neon'){g.fillStyle='#0b0b1a';g.fillRect(0,0,W,H);for(let i=0;i<9;i++){g.strokeStyle=['#ff2bd6','#00f0ff','#fffd54'][i%3];g.lineWidth=3;g.shadowColor=g.strokeStyle;g.shadowBlur=10;g.beginPath();g.moveTo(r()*W,r()*H);g.lineTo(r()*W,r()*H);g.stroke()}g.shadowBlur=0}
+  if(style==='forest'){grad(['#d9e8c4','#5c8a3a','#22361a']);for(let i=0;i<12;i++){g.fillStyle=`rgb(${40+r()*30},${30+r()*20},${20})`;const x=r()*W;g.fillRect(x,40+r()*40,6+r()*6,H)}g.fillStyle='#2f5d23aa';for(let i=0;i<10;i++){g.beginPath();g.arc(r()*W,30+r()*60,20+r()*20,0,7);g.fill()}}
+  if(style==='mono'){const id=g.createImageData(W,H);for(let i=0;i<W*H;i++){const v=100+((i%W)/W)*80+(r()-.5)*90;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}g.putImageData(id,0,0);g.fillStyle='#111';g.fillRect(60+r()*40,40,8,100)}
+  if(style==='desert'){grad(['#f6d7a7','#e6a157','#b5652e']);g.fillStyle='#c97b3e';g.beginPath();g.moveTo(0,H);g.quadraticCurveTo(80,90+r()*20,W,130);g.lineTo(W,H);g.fill();g.fillStyle='#fff6d8';g.beginPath();g.arc(180,45,16,0,7);g.fill()}
+  return c;
+}
+function loadSample(){
+  const now=Date.now(),A=[],mk=o=>{A.push({sample:true,...o});return o};
+  const p1=mk({id:uid(),kind:'project',name:'Night market zine',color:'#ff5a36',createdAt:now-20*DAY}),p2=mk({id:uid(),kind:'project',name:'Coastal sound walk',color:'#2340d8',createdAt:now-15*DAY});
+  const SP=[['Collect fonts from shop signs in the old town',20,p1],['Zine about night markets: steam, neon, hand-painted signs',12,p1],['Record ambient sound at the harbour at dawn',9,p2],['Typeface idea: letters built from market stall awnings',6,p1],['Risograph colours for the zine cover https://en.wikipedia.org/wiki/Risograph',4,p1],['Field recording walk that maps the coast by sound',3,p2],['Hand-painted sign lettering study, brush and enamel',2,null],['Sound walk app: play recordings at GPS points along the shore',1,p2],['Colour study: neon pink on wet asphalt',.2,null],['Waves as a rhythm track for the sound walk',.08,p2],['Interview stall owners about their recipes',7,null]];
+  SP.forEach(([t,d,p])=>{const url=(t.match(/https?:\/\/\S+/)||[])[0]||null;mk({id:uid(),kind:'spark',projectId:p&&p.id,type:'text',text:t,url,seen:0,createdAt:now-d*DAY})});
+  const ns=art('neon',11),nsp=palette(pixels(ns));mk({id:uid(),kind:'spark',projectId:p1.id,type:'image',text:'Photo from the night market',img:ns.toDataURL('image/jpeg',.8),palette:nsp,seen:0,createdAt:now-5*DAY});
+  [['neon',21,p1,'neon street'],['sunset',22,p1,'lantern dusk'],['grid',23,p1,'stall grid'],['mono',24,p1,'concrete'],['ocean',25,p2,'harbour'],['pastel',26,p2,'morning haze'],['forest',27,p2,'dune grass']].forEach(([s,sd,p,n],i)=>{const c=art(s,sd),px=pixels(c),st=stats(px),pal=palette(px);mk({id:uid(),kind:'board',projectId:p.id,img:c.toDataURL('image/jpeg',.8),palette:pal,stats:st,keywords:keywords(st,pal,n),name:n,createdAt:now-(10-i)*DAY})});
+  mk({id:uid(),kind:'session',projectId:p1.id,start:now-DAY-3*36e5,minutes:50,note:'Laid out pages 1 to 4. Next: choose the risograph ink pair for the cover.'});
+  mk({id:uid(),kind:'session',projectId:p2.id,start:now-3*DAY,minutes:25,note:'Mapped six recording spots. Next: test the dawn recording levels.'});
+  const R={sunset:2,desert:2,grid:1,neon:1,pastel:-1,mono:-2,ocean:0,forest:-1};
+  ['sunset','desert','grid','neon','pastel','mono','ocean','forest'].forEach((s,i)=>[0,1].forEach(k=>{const c=art(s,100+i*7+k),px=pixels(c);mk({id:uid(),kind:'ref',img:c.toDataURL('image/jpeg',.75),f:feats(px),palette:palette(px),rating:k===0||i<3?R[s]:null,name:s,createdAt:now-(30-i*2-k)*36e5})}));
+  const nodes=outlineToNodes('Night market zine\n  Look\n    neon on wet asphalt\n    hand-painted signs\n  Print\n    risograph, two inks\n    A5 fold-out\n  Content\n    stall interviews\n    recipes\n    map of the market');
+  mk({id:uid(),kind:'map',projectId:p1.id,title:'Night market zine plan',nodes,createdAt:now-2*DAY});
+  putMany(A);pid=p1.id;pref.set('pid',pid);MM=null;regroup(1);render();toast('Loaded a sample studio. Remove it any time from Data model.');
+}
+
+/* ---------------- router ---------------- */
+const VIEWS=['jar','board','studio','taste','seed','model'];let view='jar';
+function render(){renderHead();({jar:rJar,board:rBoard,studio:rStudio,taste:rTaste,seed:rSeed,model:rModel})[view]()}
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'jar';$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+addEventListener('hashchange',route);
+route();connect();
+}
+</script>
+</body>
+</html>

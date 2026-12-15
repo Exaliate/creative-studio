@@ -1,0 +1,76 @@
+# Creative studio
+
+A single-page creative studio for capturing ideas and developing them. Stage 1 (core) and stage 5 (ML add-ons) of an eleven-feature roadmap, built around one shared **project** data model so later stages plug in.
+
+**Live version:** published as a Claude artifact (private to the owner). This repo holds the same `index.html`.
+
+## Run it locally
+
+No build step and no dependencies. Open `index.html` in a browser, or serve the folder:
+
+```sh
+npx http-server .   # or: python3 -m http.server
+```
+
+Run locally, data is saved in the browser's `localStorage`. Inside the Claude artifact it is saved per person through the artifact database, and two extras switch on: speech-to-text ("Speak it") and "Read handwriting with Claude".
+
+## Features
+
+| Tab | What it does |
+| --- | --- |
+| **Spark Jar** | Capture text, links, images and audio files. Sparks are grouped into themes once a day; sparks older than three days resurface. |
+| **Moodboard** | Each image is read for a 5-colour palette, mood keywords and a font pairing. Copy the board palette as CSS variables. |
+| **Studio Mode** | 25/50/90 minute timer, ambient sound (brown noise, rain, drone, generated with Web Audio), focus mode and a "where I left off" note. |
+| **Taste Map** | Rate reference images; a t-SNE (or PCA) map places similar images together, predicts ratings for unrated ones and reports what you lean towards. |
+| **Sketch-to-Seed** | Turn a notebook photo into an editable mind map (line detection + indent levels), or build one from a typed outline. |
+| **Data model** | Shared schema, JSON export, sample data and the maths below. |
+
+## Data model
+
+Every item has a `kind` and an optional `projectId`.
+
+```
+Project   { id, kind:"project", name, color, createdAt }
+Spark     { id, kind:"spark", projectId|null, type:"text|link|image|audio", text, url, img, palette, audio, name, seen, lastSeen, archived }
+BoardItem { id, kind:"board", projectId, img, palette[{hex,share,name}], stats{s,v,contrast,warm,edge}, keywords[], name }
+Session   { id, kind:"session", projectId, start, minutes, note }
+Reference { id, kind:"ref", img, f[] (feature vector), palette, rating -2..2|null }
+SeedMap   { id, kind:"map", projectId, title, nodes[{id,parent,label,crop}] }
+Meta      { id:"meta-themes", kind:"meta", groups{sparkId: theme}, at }
+```
+
+Later stages add kinds rather than change these: `Version` (Version Garden), `Prompt` (Constraint Engine); Creative Ledger reads Sessions and Sparks.
+
+## How the ML works
+
+Everything runs in the browser with no paid APIs or model downloads.
+
+**Spark themes.** tf-idf vectors with cosine k-means, $k=\operatorname{round}\sqrt{N/2}$, each theme named by its centroid's top two words:
+
+$$w_{t,d}=\bigl(1+\log f_{t,d}\bigr)\log\frac{1+N}{1+n_t}$$
+
+**Resurfacing.**
+
+$$\text{score}=\frac{\text{age in days}}{1+\text{times seen}}\cdot u,\qquad u\sim\mathcal U(0.6,1.4)$$
+
+**Palettes.** k-means++ with $k=5$ on the pixels of a 64×64 copy of the image.
+
+**Taste Map.** Each image becomes a 21-dimensional vector (12-bin hue histogram weighted by saturation × value, 3 grey bins, mean saturation, brightness, contrast, warmth, edge density, colourfulness), standardised as $z_{ik}=(x_{ik}-\mu_k)/\sigma_k$ and embedded with t-SNE, minimising
+
+$$\mathrm{KL}(P\,\Vert\,Q)=\sum_{i\neq j}p_{ij}\log\frac{p_{ij}}{q_{ij}},\qquad q_{ij}=\frac{\bigl(1+\lVert y_i-y_j\rVert^2\bigr)^{-1}}{\sum_{k\neq l}\bigl(1+\lVert y_k-y_l\rVert^2\bigr)^{-1}}$$
+
+Unrated references get a kernel-weighted prediction, with $h$ the median pairwise distance:
+
+$$\hat r_u=\frac{\sum_j w_{uj}\,r_j}{\sum_j w_{uj}},\qquad w_{uj}=\exp\Bigl(-\frac{\lVert z_u-z_j\rVert^2}{2h^2}\Bigr)$$
+
+"What you lean towards" is the Pearson $r$ between your ratings and each readable feature.
+
+**Sketch-to-Seed.** Adaptive threshold (ink is more than 12 levels darker than its local 31×31 mean), a row projection to find lines of writing, and each line's left edge clustered into indent levels.
+
+## Roadmap
+
+1. ✅ Core: Spark Jar, Moodboard, Studio Mode
+2. Version Garden
+3. Constraint Engine, Creative Ledger
+4. Social: Critique Circles, Co-Studio, Collab Swap
+5. ✅ ML add-ons: Taste Map, Sketch-to-Seed (candidate upgrade: Python backend with CLIP embeddings + UMAP)
