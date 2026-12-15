@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo no install needed",
-  "buildCommand": "mkdir -p dist && cp index.html dist/index.html",
+  "buildCommand": "echo \"build dir: $(pwd)\"; ls -la; mkdir -p dist; for d in . .. ../..; do if [ -f \"$d/index.html\" ]; then cp \"$d/index.html\" dist/index.html; echo \"copied from $d\"; break; fi; done; test -f dist/index.html",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "headers": [
