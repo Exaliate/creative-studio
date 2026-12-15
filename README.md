@@ -19,12 +19,13 @@ Run locally, data is saved in the browser's `localStorage`. Inside the Claude ar
 
 ## Features
 
-New users see a short welcome that asks for one idea (or loads examples). The menu shows four everyday tools (Ideas, Moodboard, Focus, Versions); the rest sit under **More**, and each page shows a one-line tip until dismissed. The table below uses the internal feature names.
+New users see a short welcome that asks for one idea, opens a blank canvas, or loads examples. The menu shows five everyday tools (Ideas, Moodboard, Make, Focus, Versions); the rest sit under **More**, and each page shows a one-line tip until dismissed. The table below uses the internal feature names.
 
 | Tab | What it does |
 | --- | --- |
 | **Spark Jar** | Capture text, links, images and audio files. Sparks are grouped into themes once a day; sparks older than three days resurface. |
 | **Moodboard** | Each image is read for a 5-colour palette, mood keywords and a font pairing. Copy the board palette as CSS variables. |
+| **Make canvas** | A freeform board per project: draw (4 colours, 3 sizes), write, place pictures and ideas from the Spark Jar or moodboard, move and resize, pan and zoom, undo/redo. Saves as you go; a version with a snapshot image and the full canvas lands in Version Garden every 10 minutes of work, when you leave the canvas, or on demand, and any of them can be reopened on the canvas. |
 | **Studio Mode** | 25/50/90 minute timer, ambient sound (brown noise, rain, drone, generated with Web Audio), focus mode and a "where I left off" note. Ending a session logs your mood and can save a version. |
 | **Version Garden** | Each project's iterations as a branching tree (git-style lanes). Branch from any version, snapshot the moodboard, compare two versions side by side. |
 | **Constraints** | Rolls a brief (medium, theme seeded from your Spark Jar, 3-colour palette, time limit, 1–3 rules). Lock parts, reroll the rest, start a project with the timer preset, then add the result to a gallery. |

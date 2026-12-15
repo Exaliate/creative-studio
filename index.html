@@ -265,6 +265,38 @@ nav.tabs{position:sticky}
 .cap .extra .btn,.cap .extra button,.cap .extra select{min-height:38px;font-size:13px;border-color:var(--line)}
 @media(hover:hover){.sp .meta select,.sp .meta button{opacity:0;transition:opacity .2s}.sp:hover .meta select,.sp:hover .meta button,.sp:focus-within .meta select,.sp:focus-within .meta button{opacity:1}}
 .resu .sp .meta button{opacity:1}
+/* make canvas */
+.mkBar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:14px}
+.mkBar[hidden],.mkWrap[hidden],#mkNoP[hidden]{display:none}
+.mkBar button,.mkBar .btn,.mkBar select{min-height:38px;font-size:13px}
+.mkBar #mkTools button.on{background:var(--ink);color:var(--bg)}
+.sws{display:flex;gap:6px;align-items:center}
+.sws .swb{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.2);box-shadow:none}
+.sws .swb.on{outline:2px solid var(--co);outline-offset:2px}
+.mkWrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.mkWrap.side{grid-template-columns:minmax(0,1fr) 290px}
+@media(max-width:860px){.mkWrap.side{grid-template-columns:minmax(0,1fr)}}
+.mkView{position:relative;height:max(440px,calc(100vh - 290px));overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background-color:#fbfbf9;background-image:radial-gradient(#cfcfca 1px,transparent 1px);background-size:18px 18px;touch-action:none;box-shadow:var(--sh);outline:none}
+.mkView:focus-visible{outline:2px solid var(--co)}
+.mkView.pen{cursor:crosshair}.mkView.text{cursor:text}.mkView.erase{cursor:cell}.mkView.panning{cursor:grabbing}
+.mkStage{position:absolute;left:0;top:0;transform-origin:0 0}
+#mkInk{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:2}
+.mki{position:absolute;user-select:none;-webkit-user-select:none;z-index:1}
+.mki img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:2px;box-shadow:0 14px 34px -20px rgba(0,0,0,.45)}
+.mki.t{font:400 30px/1.12 var(--serif);min-height:1.2em;padding:2px 4px;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:none}
+.mki.n{background:#fff;border:1px solid var(--line);padding:12px 14px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 14px 34px -22px rgba(0,0,0,.45)}
+.mki.n::before{content:"idea";display:block;font:12px var(--mono);color:var(--co);margin-bottom:4px}
+.mki[contenteditable=true]{user-select:text;-webkit-user-select:text;outline:1.5px dashed var(--co);outline-offset:3px;cursor:text}
+.mki.sel{outline:1.5px solid var(--co);outline-offset:3px}
+.mki .rs{position:absolute;right:-8px;bottom:-8px;width:14px;height:14px;background:var(--co);border-radius:2px;cursor:nwse-resize;display:none}
+.mki.sel .rs{display:block}
+.mkZoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;align-items:center;background:rgba(246,246,243,.9);border:1px solid var(--line);border-radius:999px;padding:4px;z-index:3}
+.mkZoom button{min-height:32px;min-width:32px;padding:0 10px;font-size:13px;border-color:transparent}
+.mkZoom span{min-width:3.4em;text-align:center}
+.mkSide{display:grid;gap:10px;align-content:start;max-height:max(440px,calc(100vh - 290px));overflow:auto}
+.mkSide[hidden]{display:none}
+.mkSide .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.mkSide .it img{width:56px;height:42px;object-fit:cover;border-radius:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -291,7 +323,7 @@ nav.tabs{position:sticky}
 </header>
 <nav class="tabs" aria-label="Sections">
   <div class="in"><div class="pill">
-    <a href="#jar">Ideas</a><a href="#board">Moodboard</a><a href="#studio">Focus</a><a href="#garden">Versions</a><button type="button" id="moreBtn" class="more" aria-expanded="false" aria-controls="moreMenu">More</button>
+    <a href="#jar">Ideas</a><a href="#board">Moodboard</a><a href="#make">Make</a><a href="#studio">Focus</a><a href="#garden">Versions</a><button type="button" id="moreBtn" class="more" aria-expanded="false" aria-controls="moreMenu">More</button>
   </div></div>
   <div id="moreMenu" class="moreMenu" hidden>
     <a href="#prompt"><b>Prompts</b><span>Get a random creative brief to start something new</span></a>
@@ -311,12 +343,12 @@ nav.tabs{position:sticky}
       <ol class="steps">
         <li><b>Catch</b><span>Write down any idea, link or picture. They sort themselves into groups.</span></li>
         <li><b>Collect</b><span>Drop images on a moodboard to pull out colours and fonts.</span></li>
-        <li><b>Make</b><span>Start a focus timer. When you stop, leave a note for next time.</span></li>
+        <li><b>Make</b><span>Draw, write and arrange pictures on a blank canvas. Versions save themselves.</span></li>
       </ol>
       <form id="welForm" class="card" style="display:grid;gap:12px">
         <label for="welText" class="small mute">Start with one idea. Anything on your mind.</label>
         <textarea id="welText" rows="3" placeholder="For example: a zine about night markets"></textarea>
-        <div class="row"><button class="pri" type="submit">Save my first idea</button><button type="button" id="welSample">Look around with examples first</button></div>
+        <div class="row"><button class="pri" type="submit">Save my first idea</button><button type="button" id="welMake">Start on a blank canvas</button><button type="button" id="welSample">Look around with examples first</button></div>
       </form>
     </div>
   </section>
@@ -440,6 +472,39 @@ nav.tabs{position:sticky}
     </div>
   </section>
 
+  <!-- MAKE CANVAS -->
+  <section class="view" id="v-make" hidden>
+    <div class="card" id="mkNoP" hidden style="max-width:640px">
+      <h2>What are you making?</h2>
+      <p class="mute">Give it a name. Your canvas, moodboard and versions all belong to it.</p>
+      <form id="mkPForm" class="row"><input type="text" id="mkPName" placeholder="For example: night market zine" maxlength="80" aria-label="Project name" style="flex:1"><button class="pri" type="submit">Start the canvas</button></form>
+    </div>
+    <div class="mkBar card" id="mkBar">
+      <div class="row" role="toolbar" aria-label="Canvas tools" id="mkTools">
+        <button type="button" data-tool="select" class="on" title="Select and move (V)">Move</button>
+        <button type="button" data-tool="pen" title="Draw (P)">Draw</button>
+        <button type="button" data-tool="text" title="Write (T)">Write</button>
+        <button type="button" data-tool="erase" title="Erase lines (E)">Erase</button>
+        <label class="btn" for="mkFile">Add picture</label><input type="file" id="mkFile" accept="image/*" multiple>
+        <button type="button" id="mkIdeas" aria-expanded="false">Bring in ideas</button>
+      </div>
+      <div class="row">
+        <span class="sws" id="mkCols" role="group" aria-label="Pen colour"></span>
+        <select id="mkSize" aria-label="Pen size"><option value="2">Fine</option><option value="5" selected>Medium</option><option value="12">Thick</option></select>
+        <button type="button" id="mkUndo" title="Undo (Ctrl+Z)">Undo</button><button type="button" id="mkRedo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+        <button type="button" class="pri" id="mkSave">Save version</button>
+      </div>
+    </div>
+    <div class="mkWrap" id="mkWrap">
+      <div class="mkView" id="mkView" tabindex="0" aria-label="Canvas. Drag empty space to move around; Ctrl and scroll to zoom.">
+        <div class="mkStage" id="mkStage"><svg id="mkInk" aria-hidden="true"></svg><div id="mkItems"></div></div>
+        <div class="mkZoom"><button type="button" id="mkOut" aria-label="Zoom out">−</button><span id="mkZ" class="mono small">100%</span><button type="button" id="mkIn" aria-label="Zoom in">+</button><button type="button" id="mkFit">Fit</button></div>
+      </div>
+      <aside class="card mkSide" id="mkSide" hidden></aside>
+    </div>
+    <div class="small mute mono" id="mkInfo" style="margin-top:10px"></div>
+  </section>
+
   <!-- TASTE MAP -->
   <section class="view" id="v-taste" hidden>
     <div class="jarHead"><div><h2>Your taste</h2><div class="mute small">Add pictures you like or dislike and rate them. Similar pictures sit together, and the map guesses how you'd rate the rest.</div></div>
@@ -495,7 +560,9 @@ BoardItem { id, kind:"board", projectId, img, palette[{hex,share,name}],
             stats{s,v,contrast,warm,edge}, keywords[], name }
 Session   { id, kind:"session", projectId, start, minutes, note, mood 1..5? }
 Version   { id, kind:"version", projectId, parentId|null, title, note,
-            img, palette, sessionId? }
+            img, palette, sessionId?, canvas? }
+Canvas    { id, kind:"canvas", projectId, items[{id, type:"img|text|note",
+            x, y, w, h?, src?, text?, c?}], strokes[{id, c, s, pts[[x,y]]}] }
 Prompt    { id, kind:"prompt", projectId, constraint{medium, seed,
             palette[3], time, rules[]}, img, done }
 Mood      { id, kind:"mood", value 1..5, createdAt }
@@ -1102,7 +1169,7 @@ function rGarden(){
   const head=vHead(list);if(!gSel&&head)gSel=head.id;
   drawGarden();
   const v=byId.get(gSel);
-  $('#gDetail').innerHTML=v?vCard(v,byId)+`<div class="row" style="margin-top:14px"><button type="button" class="sm" data-g="branch">Branch from here</button><select data-g="cmp" aria-label="Compare with"><option value="">Compare with…</option>${list.filter(x=>x.id!==v.id).map(x=>`<option value="${esc(x.id)}"${x.id===gCmp?' selected':''}>${esc(x.title)}</option>`).join('')}</select><button type="button" class="sm" data-g="del">Delete</button></div>`:`<h3>No version selected</h3><p class="mute" style="margin:6px 0 0">Versions you save, from here or at the end of a Studio session, grow into a tree.</p>`;
+  $('#gDetail').innerHTML=v?vCard(v,byId)+`<div class="row" style="margin-top:14px">${v.canvas?'<button type="button" class="sm" data-g="canvas">Open on the canvas</button>':''}<button type="button" class="sm" data-g="branch">Branch from here</button><select data-g="cmp" aria-label="Compare with"><option value="">Compare with…</option>${list.filter(x=>x.id!==v.id).map(x=>`<option value="${esc(x.id)}"${x.id===gCmp?' selected':''}>${esc(x.title)}</option>`).join('')}</select><button type="button" class="sm" data-g="del">Delete</button></div>`:`<h3>No version selected</h3><p class="mute" style="margin:6px 0 0">Versions you save, from here or at the end of a Studio session, grow into a tree.</p>`;
   const par=gBranch==='root'?null:gBranch?byId.get(gBranch):head;
   $('#gParent').innerHTML=!p?'Create a project first.':par?`Grows from “${esc(par.title)}”. <button type="button" class="sm" data-g="root">Start a separate root instead</button>`:'Starts a new root.'+(head?` <button type="button" class="sm" data-g="latest">Grow from the latest instead</button>`:'');
   $('#gAtt').textContent=gImg?'Image attached':'';
@@ -1114,6 +1181,7 @@ function rGarden(){
 function gAct(e){const t=e.target.closest('[data-g]');if(!t)return;const a=t.dataset.g;
   if(a==='cmp'&&e.type==='change'){gCmp=t.value||null;rGarden();return}if(e.type!=='click'||a==='cmp')return;
   if(a==='branch'){gBranch=gSel;rGarden();$('#gName').focus()}
+  if(a==='canvas'){const v=S.items.get(gSel);if(!v||!v.canvas)return;if(pid!==v.projectId){pid=v.projectId;pref.set('pid',pid)}mkLoad();mkPush();MK.items=JSON.parse(JSON.stringify(v.canvas.items||[]));MK.strokes=JSON.parse(JSON.stringify(v.canvas.strokes||[]));mkSel=null;mkChanged();location.hash='make';requestAnimationFrame(()=>{mkDraw();mkFit()});toast('Opened on the canvas. Undo brings back what was there.')}
   if(a==='root'){gBranch='root';rGarden()}
   if(a==='latest'){gBranch=null;rGarden()}
   if(a==='uncmp'){gCmp=null;rGarden()}
@@ -1122,7 +1190,7 @@ function gAct(e){const t=e.target.closest('[data-g]');if(!t)return;const a=t.dat
 ['click','change'].forEach(ev=>{$('#gDetail').addEventListener(ev,gAct);$('#gParent').addEventListener(ev,gAct);$('#gCompare').addEventListener(ev,gAct)});
 $('#gSvg').onclick=e=>{const g=e.target.closest('[data-v]');if(g){gSel=g.dataset.v;rGarden()}};
 $('#gFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{gImg=thumb(await loadImg(f),480)}catch(err){toast(err.message)}rGarden()};
-function addVersion(o){const p=curProj();if(!p)return null;const list=vList(p);const par=o.parentId!==undefined?o.parentId:gBranch==='root'?null:gBranch||(vHead(list)||{}).id||null;const v={id:uid(),kind:'version',projectId:p.id,parentId:par,title:o.title||'Untitled version',note:o.note||'',img:o.img||null,palette:o.palette||null,sessionId:o.sessionId||null};put(v,1);gSel=v.id;gBranch=null;return v}
+function addVersion(o){const cp=curProj(),p=o.projectId?S.items.get(o.projectId):cp;if(!p)return null;const list=vList(p),here=cp&&cp.id===p.id;const par=o.parentId!==undefined?o.parentId:here&&gBranch==='root'?null:(here&&gBranch&&gBranch!=='root'?gBranch:null)||(vHead(list)||{}).id||null;const v={id:uid(),kind:'version',projectId:p.id,canvas:o.canvas||null,parentId:par,title:o.title||'Untitled version',note:o.note||'',img:o.img||null,palette:o.palette||null,sessionId:o.sessionId||null};put(v,1);if(here){gSel=v.id;gBranch=null}return v}
 $('#gForm').onsubmit=e=>{e.preventDefault();if(!curProj()){toast('Create a project first');return}const t=$('#gName').value.trim();if(!t&&!gImg){toast('Give the version a title');$('#gName').focus();return}addVersion({title:t||'Image version',note:$('#gNote').value.trim(),img:gImg});gImg=null;$('#gName').value='';$('#gNote').value='';render();toast('Version saved')};
 $('#gSnap').onclick=async()=>{const p=curProj();if(!p){toast('Create a project first');return}const bi=items('board',p.id).slice(0,4);if(!bi.length){toast('This project has no board images yet');return}
   const c=document.createElement('canvas');c.width=480;c.height=360;const g=c.getContext('2d');g.fillStyle='#e8e8e5';g.fillRect(0,0,480,360);
@@ -1211,8 +1279,105 @@ let leaveMood=0;
 $('#leaveMood').innerHTML=MOODS.map((n,i)=>`<button type="button" class="sm" data-lm="${i+1}">${n}</button>`).join('');
 $('#leaveMood').onclick=e=>{const v=+e.target.dataset.lm;if(!v)return;leaveMood=leaveMood===v?0:v;$$('#leaveMood button').forEach(b=>b.classList.toggle('on',+b.dataset.lm===leaveMood))};
 
+/* ---------------- MAKE CANVAS ---------------- */
+let MK={id:null,pid:null,items:[],strokes:[]},mkT='select',mkCol='#161616',mkSel=null,mkPan={x:40,y:40,z:1},mkHist=[],mkFut=[],mkVerDirty=false,mkLastVer=0,mkLastEdit=0,mkSaveT=0,mkSpace=false,mkDrag=null;
+const mkV=$('#mkView'),mkSt=$('#mkStage');
+const MKC=['#161616','#2b2bff','#ff3b1f','#8a8a85'];
+function mkLoad(force){const p=curProj();if(!p){MK={id:null,pid:null,items:[],strokes:[]};return}
+  if(!force&&MK.pid===p.id&&MK.id)return;
+  if(MK.pid&&MK.pid!==p.id&&mkVerDirty)mkAutoVersion('auto');
+  const c=items('canvas',p.id)[0];MK=c?JSON.parse(JSON.stringify(c)):{id:uid(),kind:'canvas',projectId:p.id,items:[],strokes:[]};MK.pid=p.id;
+  mkHist=[];mkFut=[];mkSel=null;mkVerDirty=false;mkLastVer=(items('version',p.id).find(v=>v.canvas)||{}).createdAt||0;requestAnimationFrame(mkFit)}
+const mkSnap=()=>JSON.stringify({items:MK.items,strokes:MK.strokes});
+function mkPush(){mkHist.push(mkSnap());if(mkHist.length>60)mkHist.shift();mkFut=[]}
+function mkRestore(j){const o=JSON.parse(j);MK.items=o.items;MK.strokes=o.strokes;mkSel=null;mkDraw();mkChanged()}
+function mkUndo(){if(!mkHist.length)return;mkFut.push(mkSnap());mkRestore(mkHist.pop())}
+function mkRedo(){if(!mkFut.length)return;mkHist.push(mkSnap());mkRestore(mkFut.pop())}
+function mkChanged(){mkVerDirty=true;mkLastEdit=Date.now();clearTimeout(mkSaveT);mkSaveT=setTimeout(mkStore,700);mkInfo()}
+function mkStore(){if(!MK.pid)return;const o={id:MK.id,kind:'canvas',projectId:MK.pid,items:MK.items,strokes:MK.strokes};if(MK.createdAt)o.createdAt=MK.createdAt;put(JSON.parse(JSON.stringify(o)),1);MK.createdAt=o.createdAt}
+function mkInfo(){$('#mkInfo').textContent=!MK.pid?'':`${MK.items.length} things, ${MK.strokes.length} lines · saved as you go · ${mkLastVer?'last version '+ago(mkLastVer):'no versions yet'}. A version is also saved for you every 10 minutes of work and when you leave the canvas.`}
+function mkXf(){const{x,y,z}=mkPan;mkSt.style.transform=`translate(${x}px,${y}px) scale(${z})`;mkV.style.backgroundSize=`${18*z}px ${18*z}px`;mkV.style.backgroundPosition=`${x}px ${y}px`;$('#mkZ').textContent=Math.round(z*100)+'%'}
+function sd(p){if(p.length<2)return`M${p[0][0]} ${p[0][1]} l0.01 0`;let d=`M${p[0][0]} ${p[0][1]}`;for(let i=1;i<p.length-1;i++){d+=` Q${p[i][0]} ${p[i][1]} ${((p[i][0]+p[i+1][0])/2).toFixed(1)} ${((p[i][1]+p[i+1][1])/2).toFixed(1)}`}const l=p[p.length-1];return d+` L${l[0]} ${l[1]}`}
+function mkInk(){$('#mkInk').innerHTML=MK.strokes.map(s=>`<path d="${sd(s.pts)}" fill="none" stroke="${esc(s.c)}" stroke-width="${s.s}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+function mkPlace(o){const el=$('#mkItems').querySelector(`[data-id="${o.id}"]`);if(!el)return;el.style.left=o.x+'px';el.style.top=o.y+'px';el.style.width=o.w+'px';if(o.type==='img'&&o.h)el.style.height=o.h+'px'}
+function mkDraw(){mkInk();const box=$('#mkItems');if(box.querySelector('[contenteditable=true]')){box.querySelectorAll('.mki').forEach(el=>el.classList.toggle('sel',el.dataset.id===mkSel));return}
+  box.innerHTML=MK.items.map(i=>`<div class="mki ${i.type==='img'?'i':i.type==='note'?'n':'t'}${i.id===mkSel?' sel':''}" data-id="${esc(i.id)}" style="left:${i.x}px;top:${i.y}px;width:${i.w}px${i.type==='img'&&i.h?`;height:${i.h}px`:''};${i.c?`color:${esc(i.c)}`:''}">${i.type==='img'?`<img src="${esc(i.src)}" alt="">`:esc(i.text)}<span class="rs" aria-hidden="true"></span></div>`).join('');mkInfo()}
+function mkTool(t){mkT=t;$$('#mkTools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));mkV.className='mkView '+t}
+function wpt(e){const r=mkV.getBoundingClientRect();return[(e.clientX-r.left-mkPan.x)/mkPan.z,(e.clientY-r.top-mkPan.y)/mkPan.z]}
+function mkCenter(){const r=mkV.getBoundingClientRect();return[(r.width/2-mkPan.x)/mkPan.z,(r.height/2-mkPan.y)/mkPan.z]}
+function mkH(o){const el=$('#mkItems').querySelector(`[data-id="${o.id}"]`);return o.h||(el?el.offsetHeight:Math.max(40,Math.ceil((o.text||'').length*(o.type==='note'?8:14)/o.w)*(o.type==='note'?22:34)+(o.type==='note'?44:8)))}
+function mkBounds(){let a=[1e9,1e9,-1e9,-1e9];const add=(x,y)=>{a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)};
+  MK.items.forEach(o=>{add(o.x,o.y);add(o.x+o.w,o.y+mkH(o))});MK.strokes.forEach(s=>s.pts.forEach(([x,y])=>{add(x-s.s,y-s.s);add(x+s.s,y+s.s)}));return a[0]>a[2]?null:a}
+function mkFit(){const b=mkBounds(),r=mkV.getBoundingClientRect();if(!r.width)return;if(!b){mkPan={x:40,y:40,z:1};mkXf();return}const pad=40,w=b[2]-b[0],h=b[3]-b[1],z=Math.min(1.5,Math.max(.2,Math.min((r.width-pad*2)/w,(r.height-pad*2)/h)));mkPan={z,x:(r.width-w*z)/2-b[0]*z,y:(r.height-h*z)/2-b[1]*z};mkXf()}
+function mkZoomBy(f){const r=mkV.getBoundingClientRect(),cx=r.width/2,cy=r.height/2,z0=mkPan.z,z=Math.min(4,Math.max(.2,z0*f));mkPan.x=cx-(cx-mkPan.x)*z/z0;mkPan.y=cy-(cy-mkPan.y)*z/z0;mkPan.z=z;mkXf()}
+function mkErase(x,y,d){const r=8/mkPan.z,n=MK.strokes.length;MK.strokes=MK.strokes.filter(s=>!s.pts.some(([a,b])=>Math.hypot(a-x,b-y)<s.s/2+r));if(MK.strokes.length!==n){d.hit=1;mkInk()}}
+function mkEdit(id){const el=$('#mkItems').querySelector(`[data-id="${id}"]`),o=MK.items.find(i=>i.id===id);if(!el||!o||o.type==='img')return;const rs=el.querySelector('.rs');if(rs)rs.remove();el.contentEditable='true';el.focus();const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(el);rg.collapse(false);sel.removeAllRanges();sel.addRange(rg);
+  el.oninput=()=>{o.text=el.innerText.replace(/\n$/,'');mkChanged()};
+  el.onblur=()=>{el.contentEditable='false';el.oninput=el.onblur=null;if(!(o.text||'').trim())MK.items=MK.items.filter(i=>i!==o);mkDraw();mkChanged()}}
+mkV.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.mkZoom'))return;
+  const it=e.target.closest('.mki');if(it&&it.contentEditable==='true')return;
+  mkV.focus({preventScroll:true});const[x,y]=wpt(e);
+  if(e.button===1||(e.button===0&&mkSpace)){mkDrag={k:'pan',sx:e.clientX,sy:e.clientY,px:mkPan.x,py:mkPan.y};mkV.setPointerCapture(e.pointerId);mkV.classList.add('panning');return}
+  if(e.button!==0)return;
+  if(mkT==='pen'){mkPush();const s={id:nid(),c:mkCol,s:+$('#mkSize').value,pts:[[+x.toFixed(1),+y.toFixed(1)]]};MK.strokes.push(s);mkDrag={k:'pen',s};mkV.setPointerCapture(e.pointerId);mkInk();return}
+  if(mkT==='erase'){mkPush();mkDrag={k:'erase',hit:0};mkErase(x,y,mkDrag);mkV.setPointerCapture(e.pointerId);return}
+  if(mkT==='text'&&!it){e.preventDefault();mkPush();const t={id:nid(),type:'text',x:Math.round(x),y:Math.round(y-18),w:300,text:'',c:mkCol==='#8a8a85'?null:mkCol};MK.items.push(t);mkTool('select');mkSel=t.id;mkDraw();setTimeout(()=>mkEdit(t.id),0);return}
+  if(it){const o=MK.items.find(i=>i.id===it.dataset.id);if(!o)return;mkSel=o.id;mkPush();mkDrag=e.target.classList.contains('rs')?{k:'rs',o,sx:x,w0:o.w,h0:o.h}:{k:'mv',o,dx:x-o.x,dy:y-o.y};mkDrag.moved=false;mkV.setPointerCapture(e.pointerId);$$('#mkItems .mki').forEach(el=>el.classList.toggle('sel',el.dataset.id===mkSel));return}
+  if(mkSel){mkSel=null;$$('#mkItems .mki.sel').forEach(el=>el.classList.remove('sel'))}
+  mkDrag={k:'pan',sx:e.clientX,sy:e.clientY,px:mkPan.x,py:mkPan.y};mkV.setPointerCapture(e.pointerId);mkV.classList.add('panning')});
+mkV.addEventListener('pointermove',e=>{const d=mkDrag;if(!d)return;const[x,y]=wpt(e);
+  if(d.k==='pan'){mkPan.x=d.px+e.clientX-d.sx;mkPan.y=d.py+e.clientY-d.sy;mkXf();return}
+  if(d.k==='pen'){const p=d.s.pts,l=p[p.length-1];if(Math.hypot(x-l[0],y-l[1])*mkPan.z>1.5){p.push([+x.toFixed(1),+y.toFixed(1)]);mkInk()}return}
+  if(d.k==='erase'){mkErase(x,y,d);return}
+  if(d.k==='mv'){d.o.x=Math.round(x-d.dx);d.o.y=Math.round(y-d.dy);d.moved=true;mkPlace(d.o);return}
+  if(d.k==='rs'){const nw=Math.max(40,Math.round(d.w0+(x-d.sx)));if(d.o.type==='img'&&d.h0)d.o.h=Math.round(d.h0*nw/d.w0);d.o.w=nw;d.moved=true;mkPlace(d.o)}});
+function mkUp(){const d=mkDrag;if(!d)return;mkDrag=null;mkV.classList.remove('panning');
+  if((d.k==='mv'||d.k==='rs')&&!d.moved){mkHist.pop();return}if(d.k==='erase'&&!d.hit){mkHist.pop();return}if(d.k!=='pan')mkChanged()}
+mkV.addEventListener('pointerup',mkUp);mkV.addEventListener('pointercancel',mkUp);
+mkV.addEventListener('dblclick',e=>{const it=e.target.closest('.mki');if(it&&!it.classList.contains('i')){mkPush();mkEdit(it.dataset.id)}else if(!it&&mkT==='select'){const[x,y]=wpt(e);mkPush();const t={id:nid(),type:'text',x:Math.round(x),y:Math.round(y-18),w:300,text:''};MK.items.push(t);mkSel=t.id;mkDraw();setTimeout(()=>mkEdit(t.id),0)}});
+mkV.addEventListener('wheel',e=>{e.preventDefault();const r=mkV.getBoundingClientRect();if(e.ctrlKey||e.metaKey){const z0=mkPan.z,z=Math.min(4,Math.max(.2,z0*Math.exp(-e.deltaY*.002))),cx=e.clientX-r.left,cy=e.clientY-r.top;mkPan.x=cx-(cx-mkPan.x)*z/z0;mkPan.y=cy-(cy-mkPan.y)*z/z0;mkPan.z=z}else{mkPan.x-=e.deltaX;mkPan.y-=e.deltaY}mkXf()},{passive:false});
+document.addEventListener('keydown',e=>{if(view!=='make'||$('#mkWrap').hidden)return;const tg=e.target;if(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&k==='z'){e.preventDefault();e.shiftKey?mkRedo():mkUndo();return}if(mod&&k==='y'){e.preventDefault();mkRedo();return}if(mod)return;
+  if(k===' '){mkSpace=true;e.preventDefault();return}
+  if((k==='delete'||k==='backspace')&&mkSel){e.preventDefault();mkPush();MK.items=MK.items.filter(i=>i.id!==mkSel);mkSel=null;mkDraw();mkChanged();return}
+  const t={v:'select',p:'pen',t:'text',e:'erase'}[k];if(t)mkTool(t)});
+document.addEventListener('keyup',e=>{if(e.key===' ')mkSpace=false});
+$('#mkTools').addEventListener('click',e=>{const t=e.target.dataset.tool;if(t)mkTool(t)});
+$('#mkCols').onclick=e=>{const c=e.target.dataset.c;if(!c)return;mkCol=c;$$('#mkCols .swb').forEach(b=>b.classList.toggle('on',b.dataset.c===c));if(mkT==='select'||mkT==='erase')mkTool('pen');const o=mkSel&&MK.items.find(i=>i.id===mkSel);if(o&&o.type!=='img'){mkPush();o.c=c;mkDraw();mkChanged()}};
+$('#mkUndo').onclick=mkUndo;$('#mkRedo').onclick=mkRedo;$('#mkFit').onclick=mkFit;$('#mkIn').onclick=()=>mkZoomBy(1.25);$('#mkOut').onclick=()=>mkZoomBy(.8);
+async function mkAddImg(src,off=0){const im=await loadImg(src),[w,h]=dims(im),[cx,cy]=mkCenter(),W=Math.min(320,w),H=Math.round(W*h/w);mkPush();const o={id:nid(),type:'img',x:Math.round(cx-W/2+off),y:Math.round(cy-H/2+off),w:W,h:H,src:typeof src==='string'?src:thumb(im,720,.8)};MK.items.push(o);mkSel=o.id;mkDraw();mkChanged()}
+function mkAddNote(text){const[cx,cy]=mkCenter();mkPush();const o={id:nid(),type:'note',x:Math.round(cx-120+Math.random()*40),y:Math.round(cy-40+Math.random()*40),w:240,text};MK.items.push(o);mkSel=o.id;mkDraw();mkChanged()}
+$('#mkFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(let i=0;i<fs.length;i++){try{await mkAddImg(fs[i],i*24)}catch(err){toast(err.message)}}mkTool('select')};
+mkV.addEventListener('dragover',e=>e.preventDefault());
+mkV.addEventListener('drop',async e=>{e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));for(let i=0;i<fs.length;i++){try{await mkAddImg(fs[i],i*24)}catch(err){toast(err.message)}}});
+function mkSideR(){const p=curProj();if(!p)return;const sp=items('spark').filter(s=>!s.archived&&(s.projectId===p.id||!s.projectId)).slice(0,40),bi=items('board',p.id);
+  $('#mkSide').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Bring in</h3><button type="button" class="sm" data-ms="close">Close</button></div><p class="small mute" style="margin:0">Ideas from this project and your inbox, and pictures from its moodboard.</p>`+
+  (bi.length?`<div class="mono small mute" style="margin-top:6px">Moodboard</div>`+bi.map(b=>`<div class="it"><img src="${esc(b.img)}" alt=""><button type="button" class="sm" data-mb="${esc(b.id)}">Place</button></div>`).join(''):'')+
+  `<div class="mono small mute" style="margin-top:6px">Ideas</div>`+(sp.length?sp.map(s=>`<div class="it">${s.img?`<img src="${esc(s.img)}" alt="">`:`<span>${esc((s.text||s.name||'').slice(0,70))}</span>`}<button type="button" class="sm" data-mi="${esc(s.id)}">Place</button></div>`).join(''):'<p class="small mute" style="margin:0">No ideas yet.</p>')}
+$('#mkIdeas').onclick=()=>{const sd2=$('#mkSide');sd2.hidden=!sd2.hidden;$('#mkWrap').classList.toggle('side',!sd2.hidden);$('#mkIdeas').setAttribute('aria-expanded',String(!sd2.hidden));if(!sd2.hidden)mkSideR()};
+$('#mkSide').onclick=e=>{const t=e.target;if(t.dataset.ms){$('#mkIdeas').click();return}const b=t.dataset.mb&&S.items.get(t.dataset.mb);if(b){mkAddImg(b.img);return}const s=t.dataset.mi&&S.items.get(t.dataset.mi);if(s){if(s.img)mkAddImg(s.img);else mkAddNote(s.text||s.name||'')}};
+function wrapText(g,t,w){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(' ').forEach(word=>{const tr=line?line+' '+word:word;if(g.measureText(tr).width>w&&line){out.push(line);line=word}else line=tr});out.push(line)});return out}
+async function mkRender(snap,max=720){const b=mkBounds();if(!b)return null;const pad=36,W=b[2]-b[0]+pad*2,H=b[3]-b[1]+pad*2,s=Math.min(max/W,max/H,2),c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);const g=c.getContext('2d');g.fillStyle='#fbfbf9';g.fillRect(0,0,c.width,c.height);g.scale(s,s);g.translate(pad-b[0],pad-b[1]);
+  for(const o of snap.items){const h=mkH(o);if(o.type==='img'){try{const im=await loadImg(o.src),[iw,ih]=dims(im),k=Math.max(o.w/iw,h/ih);g.save();g.beginPath();g.rect(o.x,o.y,o.w,h);g.clip();g.drawImage(im,o.x+o.w/2-iw*k/2,o.y+h/2-ih*k/2,iw*k,ih*k);g.restore()}catch(e){}}
+    else if(o.type==='note'){g.fillStyle='#fff';g.fillRect(o.x,o.y,o.w,h);g.strokeStyle='#cfcfca';g.lineWidth=1;g.strokeRect(o.x,o.y,o.w,h);g.fillStyle='#2b2bff';g.font='12px "JetBrains Mono",monospace';g.fillText('idea',o.x+14,o.y+24);g.fillStyle=o.c||'#161616';g.font='15px Inter,sans-serif';wrapText(g,o.text,o.w-28).forEach((l,i)=>g.fillText(l,o.x+14,o.y+46+i*22))}
+    else{g.fillStyle=o.c||'#161616';g.font='30px "Instrument Serif",serif';wrapText(g,o.text,o.w-8).forEach((l,i)=>g.fillText(l,o.x+4,o.y+30+i*34))}}
+  g.lineCap='round';g.lineJoin='round';snap.strokes.forEach(st=>{g.strokeStyle=st.c;g.lineWidth=st.s;g.stroke(new Path2D(sd(st.pts)))});
+  return c.toDataURL('image/jpeg',.82)}
+async function mkAutoVersion(kind,title){if(!MK.pid||(!MK.items.length&&!MK.strokes.length))return;const snap=JSON.parse(mkSnap()),pidX=MK.pid;mkVerDirty=false;
+  let img=null;try{img=await mkRender(snap)}catch(e){}
+  const raw=JSON.stringify(snap),keep=raw.length<400000?snap:null;
+  addVersion({projectId:pidX,title:title||(kind==='auto'?'Canvas, auto-saved':'Canvas'),note:kind==='auto'?'Saved automatically from the canvas.':'Saved from the canvas.',img,canvas:keep});
+  mkLastVer=Date.now();if(view==='garden')rGarden();mkInfo();if(kind!=='auto')toast('Version saved. Find it under Versions.')}
+$('#mkSave').onclick=()=>{if(!MK.items.length&&!MK.strokes.length){toast('Draw or add something first');return}mkAutoVersion('manual','Canvas, '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))};
+setInterval(()=>{if(mkVerDirty&&Date.now()-mkLastEdit>20e3&&Date.now()-Math.max(mkLastVer,mkLastEdit-10*60e3)>10*60e3)mkAutoVersion('auto')},60e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mkVerDirty)mkAutoVersion('auto')});
+$('#mkPForm').onsubmit=e=>{e.preventDefault();const n=$('#mkPName').value.trim();if(!n){$('#mkPName').focus();return}newProject(n);$('#mkPName').value=''};
+function rMake(){const p=curProj();$('#mkNoP').hidden=!!p;$('#mkBar').hidden=!p;$('#mkWrap').hidden=!p;$('#mkInfo').hidden=!p;if(!p)return;
+  if(!$('#mkCols').children.length){$('#mkCols').innerHTML=MKC.map(c=>`<button type="button" class="swb${c===mkCol?' on':''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}
+  const wasNew=MK.pid!==p.id;mkLoad();if(wasNew||!$('#mkItems').children.length&&MK.items.length)mkDraw();else{mkInk();mkInfo()}mkXf();if(!$('#mkSide').hidden)mkSideR()}
 /* ---------------- MODEL / SAMPLE ---------------- */
-function rModel(){const k=['project','spark','board','session','version','prompt','mood','ref','map'],L={project:'Projects',spark:'Sparks',board:'Board items',session:'Sessions',version:'Versions',prompt:'Briefs',mood:'Mood logs',ref:'References',map:'Seed maps'};
+function rModel(){const k=['project','spark','board','canvas','session','version','prompt','mood','ref','map'],L={canvas:'Canvases',project:'Projects',spark:'Sparks',board:'Board items',session:'Sessions',version:'Versions',prompt:'Briefs',mood:'Mood logs',ref:'References',map:'Seed maps'};
   $('#counts').innerHTML=`<table><tr><th>Kind</th><th>Items</th></tr>${k.map(x=>`<tr><td>${L[x]}</td><td>${items(x).length}</td></tr>`).join('')}</table>`;
   if(!rModel.tex&&window.katex){rModel.tex=1;$$('.tex').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:!el.dataset.inline,throwOnError:false})}catch(e){el.textContent=el.dataset.tex}})}}
 $('#copyJson').onclick=()=>navigator.clipboard.writeText(JSON.stringify([...S.items.values()],null,1)).then(()=>toast('Copied all data as JSON'),()=>toast('Copy was blocked here'));
@@ -1258,13 +1423,22 @@ function loadSample(){
   ['sunset','desert','grid','neon','pastel','mono','ocean','forest'].forEach((s,i)=>[0,1].forEach(k=>{const c=art(s,100+i*7+k),px=pixels(c);mk({id:uid(),kind:'ref',img:c.toDataURL('image/jpeg',.75),f:feats(px),palette:palette(px),rating:k===0||i<3?R[s]:null,name:s,createdAt:now-(30-i*2-k)*36e5})}));
   const nodes=outlineToNodes('Night market zine\n  Look\n    neon on wet asphalt\n    hand-painted signs\n  Print\n    risograph, two inks\n    A5 fold-out\n  Content\n    stall interviews\n    recipes\n    map of the market');
   mk({id:uid(),kind:'map',projectId:p1.id,title:'Night market zine plan',nodes,createdAt:now-2*DAY});
-  putMany(A);pid=p1.id;pref.set('pid',pid);MM=null;regroup(1);render();toast('Examples added. Remove them any time under More, How it works.');
+  {const pts=(x0,y0,f,n=24)=>Array.from({length:n},(_,i)=>[x0+i*14,+(y0+f(i)).toFixed(1)]);
+   mk({id:uid(),kind:'canvas',projectId:p1.id,items:[
+    {id:nid(),type:'text',x:0,y:0,w:460,text:'Night market zine: cover ideas'},
+    {id:nid(),type:'img',x:0,y:80,w:300,h:200,src:art('sunset',501).toDataURL('image/jpeg',.75)},
+    {id:nid(),type:'img',x:330,y:120,w:240,h:160,src:art('neon',502).toDataURL('image/jpeg',.75)},
+    {id:nid(),type:'note',x:600,y:90,w:240,text:'Two inks only. Title sits high, like a shop sign.'},
+    {id:nid(),type:'text',x:330,y:300,w:260,text:'lanterns + steam',c:'#ff3b1f'}],
+    strokes:[{id:nid(),c:'#2b2bff',s:4,pts:pts(0,330,i=>Math.sin(i/2.4)*14)},{id:nid(),c:'#ff3b1f',s:3,pts:pts(600,260,i=>-i*1.5,16)}],createdAt:now-DAY})}
+  putMany(A);MK={id:null,pid:null,items:[],strokes:[]};pid=p1.id;pref.set('pid',pid);MM=null;regroup(1);render();toast('Examples added. Remove them any time under More, How it works.');
 }
 
 /* ---------------- router ---------------- */
-const VIEWS=['jar','board','studio','garden','prompt','ledger','taste','seed','model'];let view='jar';
+const VIEWS=['jar','board','make','studio','garden','prompt','ledger','taste','seed','model'];let view='jar',prevView=null;
 const HINTS={
   jar:'Write any idea in the box and press Save. Ideas older than a few days come back so you can decide what to do with them.',
+  make:'Draw, write or drop pictures here. Drag empty space to move around, Ctrl+scroll to zoom. Versions save themselves.',
   board:'Pick a project at the top, then drop images here. Each picture gets its main colours, a few mood words and a font idea.',
   studio:'Press Start and work. When you finish, write one line about where you stopped; it greets you next time.',
   garden:'Save a version whenever you reach a step worth keeping. Click any version to see it or branch from it.',
@@ -1278,15 +1452,17 @@ function hint(){const el=$('#v-'+view);if(!el)return;let h=el.querySelector('.hi
 const firstRun=()=>S.ready&&!pref.get('welcomed',false)&&![...S.items.values()].some(i=>i.kind!=='meta');
 function welcome(){const on=firstRun();$('#welcome').hidden=!on;$('nav.tabs').hidden=on;$('.proj').style.visibility=on?'hidden':'';if(on)$$('.view').forEach(v=>v.hidden=true);return on}
 $('#welForm').onsubmit=e=>{e.preventDefault();const t=$('#welText').value.trim();if(!t){$('#welText').focus();return}pref.set('welcomed',true);put({id:uid(),kind:'spark',projectId:null,type:'text',text:t,seen:0},1);location.hash='jar';route();toast('Saved. Add more whenever something comes to mind.')};
+$('#welMake').onclick=()=>{pref.set('welcomed',true);location.hash='make';route()};
 $('#welSample').onclick=()=>{pref.set('welcomed',true);loadSample();location.hash='jar';route()};
 const mb=$('#moreBtn'),mm=$('#moreMenu');
 mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',String(!mm.hidden))};
 document.addEventListener('click',e=>{if(!mm.hidden&&!e.target.closest('#moreMenu')){mm.hidden=true;mb.setAttribute('aria-expanded','false')}});
 mm.addEventListener('click',e=>{if(e.target.closest('a')){mm.hidden=true;mb.setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mm.hidden){mm.hidden=true;mb.focus()}});
-function render(){renderHead();if(welcome())return;hint();({jar:rJar,board:rBoard,studio:rStudio,garden:rGarden,prompt:rPrompt,ledger:rLedger,taste:rTaste,seed:rSeed,model:rModel})[view]()}
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'jar';$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',['prompt','ledger','taste','seed','model'].includes(view));render()}
+function render(){renderHead();if(welcome())return;hint();({jar:rJar,board:rBoard,make:rMake,studio:rStudio,garden:rGarden,prompt:rPrompt,ledger:rLedger,taste:rTaste,seed:rSeed,model:rModel})[view]()}
+function route(){const h=location.hash.slice(1);prevView=view;view=VIEWS.includes(h)?h:'jar';if(prevView==='make'&&view!=='make'&&mkVerDirty)mkAutoVersion('auto');$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',['prompt','ledger','taste','seed','model'].includes(view));render()}
 addEventListener('hashchange',route);
+window.__cs={items,get MK(){return MK},mkClear(){mkPush();MK.items=[];MK.strokes=[];mkDraw();mkChanged()},selVer(id){gSel=id;rGarden()}};
 route();connect();
 }
 </script>
