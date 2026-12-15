@@ -95,6 +95,8 @@ The app is one static file, so it can run as a normal website as well as a Claud
 2. Framework preset: **Other**. Leave the other settings alone (`vercel.json` sets them: it copies `index.html` into `dist/` and serves that, so the Python `backend/` is never built), then press **Deploy**.
 3. Every push to `main` deploys again automatically.
 
+The website has a landing page at `/` (`landing.html`), and the studio itself is at `/app` (`index.html`). The build copies both into `dist/`, along with `vendor/` and `site/`, which holds the screenshots.
+
 On the website, data is saved in each visitor's browser (localStorage). Claude-only extras, which are handwriting reading in Notebook to map, dictation and syncing across devices, hide themselves. Use **More → How it works → Copy all data** for a JSON backup. The Taste Map's Python engine also works from the website if you run `backend/` locally and point the engine switch at it.
 
 ### Pinterest and Cosmos
@@ -110,7 +112,7 @@ The website can save each person's studio to their own account, so it syncs betw
 Setup, once:
 1. Create a free Supabase project.
 2. Open **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `items` table with row-level security, so people can only read and write their own items, and turns on live sync.
-3. Open **Authentication → URL Configuration**. Set **Site URL** to the website's address and add it under **Redirect URLs**.
+3. Open **Authentication → URL Configuration**. Set **Site URL** to the website's address and add `https://<your-site>/app` under **Redirect URLs**.
 4. In Vercel, open **Project → Settings → Environment Variables** and add `SUPABASE_URL` and `SUPABASE_ANON_KEY`, both from Supabase **Project Settings → API**. Then redeploy.
 
 When someone signs in, items that are already in their browser are offered for moving into the account. `/api/config` hands the public URL and anon key to the page. The Supabase client is in `vendor/` (MIT).
