@@ -102,3 +102,15 @@ On the website, data is saved in each visitor's browser (localStorage). Claude-o
 On the website, Moodboard has a **Paste a Pinterest or Cosmos link** box. You can paste a pin, a `pin.it` short link, a public board or a Cosmos element or collection, or drag a picture straight from either site onto the drop area. A board opens a picker so you can add some pictures or all of them. Pasting a lone pin or Cosmos link into Ideas saves it as a picture idea.
 
 Two small Vercel functions in `api/` make this work. `unfurl` reads the page's share image and any image links. For boards it also reads Pinterest's public RSS feed, which lists about the last 25 pins. `img` passes the picture through, so the app can read its colours. Both only accept Pinterest and Cosmos addresses. No accounts or keys are needed. Private boards and anything that needs signing in are not reachable. If either site changes its pages, the result may be fewer pictures. Inside the Claude artifact the box is replaced by a note, because artifacts can't call other servers.
+
+## Accounts and sync (website)
+
+The website can save each person's studio to their own account, so it syncs between devices. Sign-in is by an emailed link, so there are no passwords. This runs on [Supabase](https://supabase.com). Without it, the site keeps working and saves in the browser.
+
+Setup, once:
+1. Create a free Supabase project.
+2. Open **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `items` table with row-level security, so people can only read and write their own items, and turns on live sync.
+3. Open **Authentication → URL Configuration**. Set **Site URL** to the website's address and add it under **Redirect URLs**.
+4. In Vercel, open **Project → Settings → Environment Variables** and add `SUPABASE_URL` and `SUPABASE_ANON_KEY`, both from Supabase **Project Settings → API**. Then redeploy.
+
+When someone signs in, items that are already in their browser are offered for moving into the account. `/api/config` hands the public URL and anon key to the page. The Supabase client is in `vendor/` (MIT).

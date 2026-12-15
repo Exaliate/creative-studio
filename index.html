@@ -20,7 +20,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;margin:0;lett
 h2{font-size:clamp(32px,4vw,52px)}h3{font-size:24px}
 .mono,.legend,.chip,#mode,.sp .meta,.bigsw div,pre,.lab{font-family:var(--mono)}
 .in{max-width:1280px;margin:0 auto;padding:0 max(20px,4vw)}
-.top{padding:22px 0 0;position:relative}
+.top{padding:22px 0 0;position:relative;z-index:30}
 .top .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:16px}
 .brand{display:flex;gap:14px;align-items:end}.brand h1{font-size:clamp(44px,7vw,96px);line-height:.85}
 .brand svg{flex:none;margin-bottom:6px}
@@ -60,6 +60,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .sw i{flex:1}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--scr);color:#cfd0ff;font:14px var(--mono);padding:12px 18px;border-radius:var(--r);opacity:0;transition:.3s;z-index:20;max-width:90vw;border:1px solid #2a2a40}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.acct{font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--mono)}.acct button{padding:6px 12px;font-size:12px}
 .banner{background:var(--solid);border:1px solid var(--co);border-radius:var(--r);padding:14px 18px;margin-bottom:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .pop{position:absolute;right:max(20px,4vw);top:100%;background:var(--solid);color:var(--ink);border:1px solid var(--ink);border-radius:var(--r);padding:18px;z-index:9;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);display:grid;gap:10px;width:min(360px,92vw)}
 .pop[hidden]{display:none}
@@ -320,7 +321,14 @@ nav.tabs{position:sticky}
       <button class="btn" id="pNew" type="button">New project</button>
     </div>
     <div id="mode">Loading your studio…</div>
+    <div id="acct" class="acct" hidden></div>
   </div>
+  <form class="pop" id="acctForm" hidden>
+    <label for="acctEmail"><b>Sign in to sync</b></label>
+    <p class="small mute" style="margin:0">We'll email you a link. Your studio then follows you to every device you sign in on.</p>
+    <input type="email" id="acctEmail" placeholder="you@example.com" autocomplete="email" required>
+    <div class="row"><button class="pri" type="submit">Email me a link</button><button type="button" id="acctCancel">Cancel</button></div>
+  </form>
   <form class="pop" id="pForm" hidden>
     <label for="pName"><b>New project</b></label>
     <input type="text" id="pName" placeholder="For example: Night market zine" maxlength="80">
@@ -631,6 +639,7 @@ const items=(kind,p)=>[...S.items.values()].filter(i=>i.kind===kind&&(p===undefi
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify([...S.items.values()]))}catch(e){toast('Browser storage is full, so the last change was not saved')}}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
 function write(id){
+  if(S.mode==='cloud')return cloudWrite(id);
   if(S.mode!=='db')return saveLocal();
   if(S.q.has(id)){S.q.set(id,2);return}
   S.q.set(id,1);
@@ -645,7 +654,7 @@ function del(id){S.items.delete(id);write(id);render()}
 async function connect(){
   const c=window.claude;
   const fallback=()=>{if(S.ready)return;S.ready=true;S.mode='local';loadLocal().forEach(i=>S.items.set(i.id,i));afterReady()};
-  if(!c||!c.use){fallback();return}
+  if(!c||!c.use){const ok=await cloudInit().catch(()=>false);if(!ok)fallback();renderAcct();return}
   const timer=setTimeout(fallback,10000);
   try{
     const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
@@ -671,6 +680,49 @@ async function connect(){
 }
 function afterReady(){render();setTimeout(autoGroup,50)}
 
+/* ---------------- accounts (website: Supabase) ---------------- */
+const CL={on:false,sb:null,uid:null,email:null,ch:null,rt:0};
+function cloudWrite(id){
+  if(S.q.has(id)){S.q.set(id,2);return}
+  S.q.set(id,1);const it=S.items.get(id),t=CL.sb.from('items');
+  const p=it?t.upsert({user_id:CL.uid,id,data:JSON.parse(JSON.stringify(it)),updated_at:new Date().toISOString()}):t.delete().eq('user_id',CL.uid).eq('id',id);
+  Promise.resolve(p).then(r=>{if(r&&r.error)throw r.error}).catch(e=>toast('Could not sync: '+(e&&e.message||e))).finally(()=>{const again=S.q.get(id)===2;S.q.delete(id);if(again)write(id)});
+}
+async function cloudPull(){const out=[];for(let from=0;;from+=500){const{data,error}=await CL.sb.from('items').select('id,data').eq('user_id',CL.uid).range(from,from+499);if(error)throw error;out.push(...data);if(data.length<500)break}return out}
+async function cloudStart(user){
+  if(S.mode==='cloud'&&CL.uid===user.id)return;
+  CL.uid=user.id;CL.email=user.email||'';
+  try{const rows=await cloudPull();S.items.clear();rows.forEach(r=>{if(r.data&&r.data.id)S.items.set(r.data.id,r.data)});
+    S.mode='cloud';const have=new Set(rows.map(r=>r.id));S.localStash=loadLocal().filter(i=>i.kind!=='meta'&&!have.has(i.id));
+    if(CL.ch)CL.sb.removeChannel(CL.ch);
+    CL.ch=CL.sb.channel('items-'+CL.uid).on('postgres_changes',{event:'*',schema:'public',table:'items',filter:'user_id=eq.'+CL.uid},pl=>{
+      const id=(pl.new&&pl.new.id)||(pl.old&&pl.old.id);if(!id||S.q.has(id))return;
+      if(pl.eventType==='DELETE')S.items.delete(id);else if(pl.new.data)S.items.set(id,pl.new.data);
+      clearTimeout(CL.rt);CL.rt=setTimeout(render,120)}).subscribe();
+    const wasReady=S.ready;S.ready=true;if(!wasReady)afterReady();else render();
+  }catch(e){toast('Could not reach your account, so changes stay in this browser');cloudStop(true)}
+}
+function cloudStop(keepSignedIn){if(CL.ch&&CL.sb)CL.sb.removeChannel(CL.ch);CL.ch=null;CL.uid=null;CL.email=null;S.mode='local';S.localStash=[];S.items.clear();loadLocal().forEach(i=>S.items.set(i.id,i));const was=S.ready;S.ready=true;if(!was)afterReady();else render()}
+function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('script'));document.head.appendChild(el)})}
+async function cloudInit(){
+  // Only on the website: the API sits next to the page and holds the project's public keys.
+  if(!/^https?:$/.test(location.protocol))return false;
+  let cfg;try{const r=await fetch('/api/config');if(!r.ok)return false;cfg=await r.json()}catch(e){return false}
+  if(!cfg||!cfg.url||!cfg.anonKey)return false;
+  try{await loadScript('/vendor/supabase.js')}catch(e){return false}
+  CL.sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});CL.on=true;
+  CL.sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)setTimeout(()=>cloudStart(ses.user),0);else if(ev==='SIGNED_OUT'&&S.mode==='cloud')cloudStop()});
+  const{data}=await CL.sb.auth.getSession();
+  if(data&&data.session){await cloudStart(data.session.user);return true}
+  return false;
+}
+function renderAcct(){const el=$('#acct');if(!CL.on){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=S.mode==='cloud'?`<span>Signed in as ${esc(CL.email)}</span><button type="button" id="acctOut">Sign out</button>`:`<button type="button" id="acctIn">Sign in to sync</button>`}
+$('#acct').onclick=async e=>{if(e.target.id==='acctIn'){$('#acctForm').hidden=false;$('#acctEmail').focus()}if(e.target.id==='acctOut'){await CL.sb.auth.signOut();cloudStop();toast('Signed out. This browser now shows what was saved in it.')}};
+$('#acctCancel').onclick=()=>{$('#acctForm').hidden=true};
+$('#acctForm').onsubmit=async e=>{e.preventDefault();const em=$('#acctEmail').value.trim();if(!em)return;const b=$('#acctForm .pri');b.disabled=true;
+  try{const{error}=await CL.sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;$('#acctForm').hidden=true;toast('Check your email for a sign-in link')}catch(err){toast('Could not send the link: '+(err.message||err))}finally{b.disabled=false}};
+
 /* ---------------- projects + header ---------------- */
 let pid=pref.get('pid',null);
 const PCOL=['#ff5a36','#2340d8','#ffd23f','#00a3a3','#e0115f','#7a4cff'];
@@ -686,15 +738,15 @@ function renderHead(){
   const sp=$('#sProj'),keep=sp.value;
   sp.innerHTML='<option value="">Inbox (no project)</option>'+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   sp.value=[...sp.options].some(o=>o.value===keep)?keep:'';
-  $('#mode').textContent=!S.ready?'Loading your studio…':S.mode==='db'?'Saved to your studio, on every device you sign in from.':'Saved in this browser only.';
+  renderAcct();$('#mode').textContent=!S.ready?'Loading your studio…':S.mode==='cloud'?'Synced to your account, on every device you sign in from.':S.mode==='db'?'Saved to your studio, on every device you sign in from.':'Saved in this browser only.';
   const ib=$('#importBar');
-  ib.innerHTML=S.localStash.length&&S.mode==='db'?`<div class="banner"><span>${S.localStash.length} items were saved in this browser before your studio connected.</span><button type="button" id="doImport">Move them into your studio</button></div>`:'';
+  ib.innerHTML=S.localStash.length&&(S.mode==='db'||S.mode==='cloud')?`<div class="banner"><span>${S.localStash.length===1?'1 item was':S.localStash.length+' items were'} saved in this browser before you ${S.mode==='cloud'?'signed in':'connected'}.</span><button type="button" id="doImport">Move them into your ${S.mode==='cloud'?'account':'studio'}</button><button type="button" id="noImport" class="sm">Not now</button></div>`:'';
 }
 $('#pSel').onchange=e=>setPid(e.target.value);
 $('#pNew').onclick=()=>{$('#pForm').hidden=false;$('#pName').focus()};
 $('#pCancel').onclick=()=>{$('#pForm').hidden=true};
 $('#pForm').onsubmit=e=>{e.preventDefault();const n=$('#pName').value.trim();if(!n)return;newProject(n);$('#pName').value='';$('#pForm').hidden=true;toast('Project created')};
-$('#importBar').onclick=e=>{if(e.target.id==='doImport'){const a=S.localStash;S.localStash=[];putMany(a);toast('Moved '+a.length+' items')}};
+$('#importBar').onclick=e=>{if(e.target.id==='doImport'){const a=S.localStash;S.localStash=[];putMany(a);toast('Moved '+a.length+' items')}if(e.target.id==='noImport'){S.localStash=[];render()}};
 
 /* ---------------- image utils ---------------- */
 function loadImg(src){return new Promise((res,rej)=>{const u=typeof src==='string'?src:URL.createObjectURL(src);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Could not read that image'));im.src=u})}
@@ -1130,7 +1182,7 @@ function layoutMap(nodes){
 }
 function rSeed(){
   const maps=items('map');$('#kClaude').hidden=!S.sample;
-  if(MM&&!S.items.has(MM.id)&&S.mode==='db'&&!S.q.has(MM.id))MM=null;
+  if(MM&&!S.items.has(MM.id)&&(S.mode==='db'||S.mode==='cloud')&&!S.q.has(MM.id))MM=null;
   if(!MM&&maps.length){MM=JSON.parse(JSON.stringify(maps[0]));mSel=null}
   $('#kMaps').innerHTML=maps.length>1?`<select id="kPick" aria-label="Open map">${maps.map(m=>`<option value="${esc(m.id)}"${MM&&m.id===MM.id?' selected':''}>${esc(m.title)}</option>`).join('')}</select>`:'';
   const tI=$('#kTitle');if(document.activeElement!==tI)tI.value=MM?MM.title:'';
