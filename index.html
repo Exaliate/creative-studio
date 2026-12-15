@@ -96,6 +96,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .bLay{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px)}
 @media(max-width:860px){.bLay{grid-template-columns:minmax(0,1fr)}}
 .drop{border:1px dashed var(--ink);border-radius:var(--r);padding:26px;text-align:center;margin-bottom:20px;font-family:var(--mono);font-size:14px}
+.linkRow{display:flex;gap:10px;margin:-6px 0 20px}.linkRow input{flex:1;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pick{margin:-6px 0 22px}.pick .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.pick .grid button{padding:0;border-radius:10px;overflow:hidden;aspect-ratio:1;border:1px solid var(--line,#cfcfca);position:relative;background:#fff}
+.pick .grid img{width:100%;height:100%;object-fit:cover;display:block}.pick .grid button.done{opacity:.35}
+.pick .grid button.done::after{content:"added";position:absolute;inset:auto 6px 6px auto;font:11px var(--mono);background:#fff;padding:2px 6px;border-radius:6px}
 .drop.over{border-color:var(--co);color:var(--co);background:rgba(43,43,255,.05)}
 .mas{columns:3 210px;column-gap:16px}
 .mas figure{break-inside:avoid;margin:0 0 16px;background:var(--solid);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -382,6 +388,9 @@ nav.tabs{position:sticky}
       <div>
         <label class="drop" id="bDrop" for="bFile" style="display:block;cursor:pointer"><b>Drop images here</b> <span class="mute">or click to choose</span></label>
         <input type="file" id="bFile" accept="image/*" multiple>
+        <form class="linkRow" id="bLink" hidden><label for="bUrl" class="sr">Pinterest or Cosmos link</label><input id="bUrl" type="url" inputmode="url" placeholder="Paste a Pinterest pin or board, or a Cosmos link" autocomplete="off"><button type="submit" class="pri">Bring in</button></form>
+        <p class="small mute" id="bLinkOff" hidden>Pasting Pinterest and Cosmos links works on the website version of the studio. Here, save the picture and drop it in.</p>
+        <div id="bLinkRes"></div>
         <div id="bFromJar"></div>
         <div class="mas" id="bItems"></div>
       </div>
@@ -841,12 +850,14 @@ const cap=$('#capForm');
 cap.addEventListener('dragover',e=>e.preventDefault());
 cap.addEventListener('drop',e=>{e.preventDefault();attach(e.dataTransfer.files[0])});
 $('#sText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();cap.requestSubmit()}});
-cap.onsubmit=e=>{
+cap.onsubmit=async e=>{
   e.preventDefault();const text=$('#sText').value.trim();if(!text&&!pend.img&&!pend.name)return;
+  if(SRC.ok&&!pend.img&&!pend.name&&isSrcLink(text)&&!/\s/.test(text)){try{const j=await unfurl(text),im=await loadImg(viaImg(j.images[0]));pend={img:thumb(im,480),palette:palette(pixels(im)),name:null};if(j.title&&!/^(pinterest|cosmos)$/i.test(j.title))$('#sText').value=j.title+'\n'+text}catch(err){toast(err.message+'. Saved as a link.')}}
+  {const text=$('#sText').value.trim();
   const url=(text.match(/https?:\/\/\S+/)||[])[0]||null;
   const type=pend.img?'image':pend.name?'audio':url&&text===url?'link':'text';
   put({id:uid(),kind:'spark',projectId:$('#sProj').value||null,type,text,url,img:pend.img||null,palette:pend.palette||null,audio:pend.audio||null,name:pend.name||null,seen:0});
-  $('#sText').value='';pend={};showAttach();toast('Spark added');$('#sText').focus();
+  $('#sText').value='';pend={};showAttach();toast('Spark added');$('#sText').focus();}
 };
 function wireDict(){
   const d=S.dict,b=$('#sMic');let on=false;
@@ -885,7 +896,29 @@ function rBoard(){
 }
 async function boardFiles(fs){const p=curProj();if(!p){toast('Create a project first');return}for(const f of fs){if(!f.type.startsWith('image/'))continue;try{const im=await loadImg(f);addBoard(im,f.name,p.id)}catch(e){toast(e.message)}}}
 $('#bFile').onchange=e=>{boardFiles([...e.target.files]);e.target.value=''};
-const bd=$('#bDrop');bd.addEventListener('dragover',e=>{e.preventDefault();bd.classList.add('over')});bd.addEventListener('dragleave',()=>bd.classList.remove('over'));bd.addEventListener('drop',e=>{e.preventDefault();bd.classList.remove('over');boardFiles([...e.dataTransfer.files])});
+/* Pinterest / Cosmos sourcing (website only: needs the /api functions next to the page) */
+const SRC={ok:false};
+const isSrcLink=u=>/^https?:\/\/([a-z0-9-]+\.)*(pinterest\.[a-z.]+|pin\.it|cosmos\.so)(\/|$)/i.test(u||'');
+const isSrcImg=u=>/^https?:\/\/([a-z0-9-]+\.)*(pinimg\.com|cosmos\.so)\//i.test(u||'');
+const viaImg=u=>'/api/img?u='+encodeURIComponent(u);
+async function unfurl(u){const r=await fetch('/api/unfurl?url='+encodeURIComponent(u));let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Could not read that link');if(!j.images||!j.images.length)throw new Error('No pictures found at that link. Is the board public?');return j}
+async function srcCheck(){if(/^https?:$/.test(location.protocol)&&!window.claude){try{const r=await fetch('/api/unfurl?ping=1');SRC.ok=r.ok&&!!(await r.json()).ok}catch(e){}}$('#bLink').hidden=!SRC.ok;$('#bLinkOff').hidden=SRC.ok}
+let bPick=null;
+async function boardFromUrl(u,name){const p=curProj();if(!p){toast('Create a project first');return false}try{const im=await loadImg(viaImg(u));await addBoard(im,name||'',p.id);return true}catch(e){toast('Could not load one of the pictures');return false}}
+function rPick(){const el=$('#bLinkRes');if(!bPick){el.innerHTML='';return}const left=bPick.images.filter(u=>!bPick.done.has(u)).length;
+  el.innerHTML=`<div class="card pick"><div class="row" style="justify-content:space-between"><div><h3>${esc(bPick.title||'From your link')}</h3><div class="small mute">${bPick.images.length} pictures found. Click the ones you want.</div></div><div class="row"><button type="button" class="sm pri" data-pk="all"${left?'':' disabled'}>Add all ${left}</button><button type="button" class="sm" data-pk="close">Done</button></div></div><div class="grid">${bPick.images.map((u,i)=>`<button type="button" data-pi="${i}" class="${bPick.done.has(u)?'done':''}" aria-label="Add picture ${i+1}"><img src="${esc(viaImg(u))}" alt="" loading="lazy"></button>`).join('')}</div></div>`}
+$('#bLinkRes').onclick=async e=>{const t=e.target.closest('[data-pk],[data-pi]');if(!t||!bPick)return;
+  if(t.dataset.pk==='close'){bPick=null;rPick();return}
+  const list=t.dataset.pk==='all'?bPick.images.filter(u=>!bPick.done.has(u)):[bPick.images[+t.dataset.pi]];
+  for(const u of list){if(bPick.done.has(u))continue;bPick.done.add(u);rPick();if(!await boardFromUrl(u,bPick.title))bPick.done.delete(u)}rPick();if(list.length>1)toast('Added '+list.length+' pictures')};
+async function bringLink(u){if(!SRC.ok){toast('Links work on the website version. Save the picture and drop it in instead.');return}
+  if(isSrcImg(u)){if(await boardFromUrl(u))toast('Added');return}
+  if(!isSrcLink(u)){toast('Paste a Pinterest or Cosmos link');return}
+  const b=$('#bLink button');b.disabled=true;b.textContent='Looking…';
+  try{const j=await unfurl(u);if(j.images.length===1){if(await boardFromUrl(j.images[0],j.title))toast('Added from '+(/cosmos/.test(u)?'Cosmos':'Pinterest'))}else{bPick={title:j.title,images:j.images,done:new Set()};rPick()}$('#bUrl').value=''}
+  catch(err){toast(err.message)}finally{b.disabled=false;b.textContent='Bring in'}}
+$('#bLink').onsubmit=e=>{e.preventDefault();const u=$('#bUrl').value.trim();if(u)bringLink(u)};
+const bd=$('#bDrop');bd.addEventListener('dragover',e=>{e.preventDefault();bd.classList.add('over')});bd.addEventListener('dragleave',()=>bd.classList.remove('over'));bd.addEventListener('drop',e=>{e.preventDefault();bd.classList.remove('over');const fs=[...e.dataTransfer.files];if(fs.length){boardFiles(fs);return}const u=((e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain')||'').split('\n').find(l=>/^https?:/.test(l))||'').trim();if(u)bringLink(u)});
 $('#bItems').onclick=e=>{const id=e.target.dataset.bdel;if(id)del(id)};
 $('#bFromJar').onclick=e=>{const s=S.items.get(e.target.dataset.pin);if(s)loadImg(s.img).then(im=>{const px=pixels(im),st=stats(px),pal=palette(px);put({id:uid(),kind:'board',projectId:s.projectId,img:s.img,palette:pal,stats:st,keywords:keywords(st,pal,s.text||''),name:s.text||'',from:s.id})})};
 
@@ -1463,7 +1496,7 @@ function render(){renderHead();if(welcome())return;hint();({jar:rJar,board:rBoar
 function route(){const h=location.hash.slice(1);prevView=view;view=VIEWS.includes(h)?h:'jar';if(prevView==='make'&&view!=='make'&&mkVerDirty)mkAutoVersion('auto');$$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);$$('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',['prompt','ledger','taste','seed','model'].includes(view));render()}
 addEventListener('hashchange',route);
 window.__cs={items,get MK(){return MK},mkClear(){mkPush();MK.items=[];MK.strokes=[];mkDraw();mkChanged()},selVer(id){gSel=id;rGarden()}};
-route();connect();
+route();connect();srcCheck();
 }
 </script>
 </body>

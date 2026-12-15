@@ -96,3 +96,9 @@ The app is one static file, so it can run as a normal website as well as a Claud
 3. Every push to `main` deploys again automatically.
 
 On the website, data is saved in each visitor's browser (localStorage). Claude-only extras, which are handwriting reading in Notebook to map, dictation and syncing across devices, hide themselves. Use **More → How it works → Copy all data** for a JSON backup. The Taste Map's Python engine also works from the website if you run `backend/` locally and point the engine switch at it.
+
+### Pinterest and Cosmos
+
+On the website, Moodboard has a **Paste a Pinterest or Cosmos link** box. You can paste a pin, a `pin.it` short link, a public board or a Cosmos element or collection, or drag a picture straight from either site onto the drop area. A board opens a picker so you can add some pictures or all of them. Pasting a lone pin or Cosmos link into Ideas saves it as a picture idea.
+
+Two small Vercel functions in `api/` make this work. `unfurl` reads the page's share image and any image links. For boards it also reads Pinterest's public RSS feed, which lists about the last 25 pins. `img` passes the picture through, so the app can read its colours. Both only accept Pinterest and Cosmos addresses. No accounts or keys are needed. Private boards and anything that needs signing in are not reachable. If either site changes its pages, the result may be fewer pictures. Inside the Claude artifact the box is replaced by a note, because artifacts can't call other servers.
