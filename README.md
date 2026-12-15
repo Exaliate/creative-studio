@@ -86,3 +86,13 @@ $$\hat r_u=\frac{\sum_j w_{uj}\,r_j}{\sum_j w_{uj}},\qquad w_{uj}=\exp\Bigl(-\fr
 3. ✅ Constraint Engine, Creative Ledger
 4. Social: Critique Circles, Co-Studio, Collab Swap
 5. ✅ ML add-ons: Taste Map (browser + CLIP/UMAP backend), Sketch-to-Seed
+
+## Public website (Vercel)
+
+The app is one static file, so it can run as a normal website as well as a Claude artifact.
+
+1. On [vercel.com/new](https://vercel.com/new), import `Exaliate/creative-studio`. The repo can stay private.
+2. Framework preset: **Other**. Leave the build command and output directory empty, then press **Deploy**.
+3. Every push to `main` deploys again automatically.
+
+On the website, data is saved in each visitor's browser (localStorage). Claude-only extras, which are handwriting reading in Notebook to map, dictation and syncing across devices, hide themselves. Use **More → How it works → Copy all data** for a JSON backup. The Taste Map's Python engine also works from the website if you run `backend/` locally and point the engine switch at it.
