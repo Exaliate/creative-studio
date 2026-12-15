@@ -6,6 +6,9 @@ A single-page creative studio for capturing ideas and developing them. Stage 1 (
 
 ## Run it locally
 
+For the CLIP Taste Map, also start the backend: see [`backend/README.md`](backend/README.md).
+
+
 No build step and no dependencies. Open `index.html` in a browser, or serve the folder:
 
 ```sh
@@ -24,7 +27,7 @@ Run locally, data is saved in the browser's `localStorage`. Inside the Claude ar
 | **Version Garden** | Each project's iterations as a branching tree (git-style lanes). Branch from any version, snapshot the moodboard, compare two versions side by side. |
 | **Constraints** | Rolls a brief (medium, theme seeded from your Spark Jar, 3-colour palette, time limit, 1–3 rules). Lock parts, reroll the rest, start a project with the timer preset, then add the result to a gallery. |
 | **Ledger** | Minutes this week, streak, sparks and versions, 16-week heatmap, mood against minutes (Pearson r), and breakdowns by weekday, time of day and project. |
-| **Taste Map** | Rate reference images; a t-SNE (or PCA) map places similar images together, predicts ratings for unrated ones and reports what you lean towards. |
+| **Taste Map** | Rate reference images; a t-SNE (or PCA) map places similar images together, predicts ratings for unrated ones and reports what you lean towards. Switch the engine to the Python backend for CLIP embeddings + UMAP (local copy only, see [`backend/`](backend/README.md)). |
 | **Sketch-to-Seed** | Turn a notebook photo into an editable mind map (line detection + indent levels), or build one from a typed outline. |
 | **Data model** | Shared schema, JSON export, sample data and the maths below. |
 
@@ -79,4 +82,4 @@ $$\hat r_u=\frac{\sum_j w_{uj}\,r_j}{\sum_j w_{uj}},\qquad w_{uj}=\exp\Bigl(-\fr
 2. ✅ Version Garden
 3. ✅ Constraint Engine, Creative Ledger
 4. Social: Critique Circles, Co-Studio, Collab Swap
-5. ✅ ML add-ons: Taste Map, Sketch-to-Seed (candidate upgrade: Python backend with CLIP embeddings + UMAP)
+5. ✅ ML add-ons: Taste Map (browser + CLIP/UMAP backend), Sketch-to-Seed

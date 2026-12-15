@@ -397,7 +397,7 @@ button.pri,.btn.pri,button.on,.clock button.pri,.clock button.on{text-shadow:0 2
         <svg id="tMap" role="img" aria-label="Map of your references"></svg>
         <div class="row" style="justify-content:space-between">
           <div class="legend"><span><b style="background:#ff3b1f"></b>Love</span><span><b style="background:#fff"></b>Like</span><span><b style="background:#5c5f80"></b>Neutral</span><span><b style="background:#5c5cff"></b>Not really</span><span><b style="background:#1d1dff"></b>Dislike</span><span>Dashed: predicted</span></div>
-          <select id="tProj" aria-label="Projection"><option value="tsne">t-SNE</option><option value="pca">PCA</option></select>
+          <div class="row"><select id="tEng" aria-label="Taste engine"><option value="browser">Built-in features</option><option value="backend">Python backend (CLIP)</option></select><input type="text" id="tUrl" aria-label="Backend address" placeholder="http://localhost:8000" style="width:15em;background:#15151a;color:#d9daf5;border-color:#34344a;font:13px var(--mono)" hidden><select id="tProj" aria-label="Projection"><option value="tsne">t-SNE</option><option value="pca">PCA</option></select></div>
         </div>
       </div>
       <aside class="sum" id="tSide"></aside>
@@ -840,14 +840,16 @@ function tasteModel(){
   if(!refs.length)TC={key:'',Y:[],Z:[]};
   const rated=refs.map((r,i)=>[r,i]).filter(([r])=>r.rating!=null);
   const ds=[];for(let i=0;i<TC.Z.length;i++)for(let j=i+1;j<TC.Z.length;j++)ds.push(Math.sqrt(sq(TC.Z[i],TC.Z[j])));ds.sort((a,b)=>a-b);const h=ds[Math.floor(ds.length/2)]||1;
-  const pred=refs.map((r,i)=>{if(r.rating!=null||rated.length<2)return null;let sw=0,s=0;rated.forEach(([q,j])=>{const w=Math.exp(-sq(TC.Z[i],TC.Z[j])/(2*h*h));sw+=w;s+=w*q.rating});return sw>1e-9?s/sw:null});
-  return{refs,rated,pred};
+  let pred=refs.map((r,i)=>{if(r.rating!=null||rated.length<2)return null;let sw=0,s=0;rated.forEach(([q,j])=>{const w=Math.exp(-sq(TC.Z[i],TC.Z[j])/(2*h*h));sw+=w;s+=w*q.rating});return sw>1e-9?s/sw:null});
+  let Y=TC.Y,src=null;
+  if($('#tEng').value==='backend'&&TB.data){const m=new Map(TB.data.points.map(p=>[p.id,p]));if(refs.length&&refs.every(r=>m.has(r.id))){Y=refs.map(r=>[m.get(r.id).x,m.get(r.id).y]);pred=refs.map(r=>m.get(r.id).pred);src=TB.data}}
+  return{refs,rated,pred,Y,src};
 }
 function drawMap(){
-  const svg=$('#tMap');if(view!=='taste')return;const{refs,pred}=tasteModel();const W=svg.clientWidth||640,H=Math.round(Math.max(320,Math.min(560,W*.68)));
+  const svg=$('#tMap');if(view!=='taste')return;const{refs,pred,Y}=tasteModel();const W=svg.clientWidth||640,H=Math.round(Math.max(320,Math.min(560,W*.68)));
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
   if(!refs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#7f82d8" text-anchor="middle" font-size="14" font-family="JetBrains Mono">Add references to see your map</text>`;return}
-  const R=Math.max(18,Math.min(34,W/22)),pad=R+14,P=TC.Y.map(([x,y])=>[pad+x*(W-2*pad),pad+y*(H-2*pad)]);
+  const R=Math.max(18,Math.min(34,W/22)),pad=R+14,P=Y.map(([x,y])=>[pad+x*(W-2*pad),pad+y*(H-2*pad)]);
   let tx=0,ty=0,tw=0;refs.forEach((r,i)=>{const v=r.rating!=null?r.rating:null;if(v>0){tx+=P[i][0]*v;ty+=P[i][1]*v;tw+=v}});
   const star=tw?`<g transform="translate(${tx/tw},${ty/tw})"><circle r="${R*2.6}" fill="url(#tg)"/><path d="M-16 0H16M0-16V16" stroke="#ff3b1f"/><circle r="5" fill="none" stroke="#ff3b1f"/><text y="-${R*0.9+8}" text-anchor="middle" fill="#ff3b1f" style="text-shadow:0 0 10px rgba(255,59,31,.4)" font-family="JetBrains Mono" font-size="12" font-size="13" font-family="DM Sans">Your taste centre</text></g>`:'';
   svg.innerHTML=`<defs><radialGradient id="tg"><stop offset="0" stop-color="#2b2bff" stop-opacity=".35"/><stop offset="1" stop-color="#2b2bff" stop-opacity="0"/></radialGradient><filter id="ds" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#2b2bff" flood-opacity=".55"/></filter>${refs.map((r,i)=>`<clipPath id="tc${i}"><circle cx="${P[i][0]}" cy="${P[i][1]}" r="${R}"/></clipPath>`).join('')}</defs>${star}`+refs.map((r,i)=>{
@@ -884,7 +886,9 @@ function drawMap(){
 const tro=new ResizeObserver(()=>drawMap());tro.observe($('#tMap'));
 function pearson(a,b){const n=a.length,ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;let s=0,sa=0,sb=0;for(let i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2}return sa&&sb?s/Math.sqrt(sa*sb):0}
 function rTaste(){
-  const{refs,rated,pred}=tasteModel();drawMap();
+  const eng=$('#tEng').value;$('#tUrl').hidden=eng!=='backend';$('#tProj').options[0].textContent=eng==='backend'?'UMAP':'t-SNE';
+  if(eng==='backend')backendTaste(items('ref').sort((a,b)=>a.createdAt-b.createdAt));
+  const{refs,rated,pred,src}=tasteModel();drawMap();
   $('#tRefs').innerHTML=refs.map((r,i)=>`<div class="ref${r.id===tSel?' sel':''}"><img src="${esc(r.img)}" alt="" data-tsel="${esc(r.id)}"><div class="rate">${[2,1,0,-1,-2].map(v=>`<button type="button" data-rate="${v}" data-id="${esc(r.id)}" class="${r.rating===v?'on':''}" title="${RL[v]}" aria-label="${RL[v]}">${v>0?'+'+v:v}</button>`).join('')}</div></div>`).join('');
   const F=[['Saturation',15,'saturated colour','muted colour'],['Brightness',16,'bright images','dark images'],['Contrast',17,'high contrast','low contrast'],['Warmth',18,'warm hues','cool hues'],['Detail',19,'busy, detailed images','calm, minimal images'],['Colourfulness',20,'colourful images','restrained colour']];
   let lean='';
@@ -896,9 +900,22 @@ function rTaste(){
   }else lean=`<div class="card"><h3>What you lean towards</h3><p class="mute" style="margin:6px 0 0">Rate at least four references and this fills in.</p></div>`;
   const s=refs.find(r=>r.id===tSel),si=refs.indexOf(s);
   const sel=s?`<div class="card"><img src="${esc(s.img)}" alt="" style="width:100%;border-radius:10px;max-height:220px;object-fit:cover"><p style="margin:8px 0">${s.rating!=null?'You rated this <b>'+RL[s.rating]+'</b>.':pred[si]!=null?'Predicted rating <b>'+(pred[si]>0?'+':'')+pred[si].toFixed(1)+'</b> from similar images.':'Not rated yet.'}</p><button type="button" class="sm" data-tdel="${esc(s.id)}">Remove reference</button></div>`:'';
-  $('#tSide').innerHTML=sel+lean+`<div class="card small mute">${refs.length} references, ${rated.length} rated. ${refs.length&&refs.length<6?'t-SNE starts at six references; PCA is used until then.':''}</div>`;
+  const words=src&&src.leanings&&src.leanings.length?`<div class="card"><h3>In words</h3><p class="small mute" style="margin:4px 0 10px">How your ratings line up with CLIP's reading of each image.</p><div class="bars">${src.leanings.map(l=>`<div class="bar" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.4em"><b>${esc(l.concept)}</b><span><i class="${l.r<0?'neg':''}" style="left:${l.r<0?50+l.r*50:50}%;width:${Math.abs(l.r)*50}%"></i></span><em>${l.r>0?'+':''}${l.r.toFixed(2)}</em></div>`).join('')}</div></div>`:'';
+  const engCard=eng==='backend'?`<div class="card small"><span class="mono">${TB.busy?'Asking the backend…':TB.err?'Backend not reachable':src?'Backend: '+esc(src.model)+' · '+esc(src.method.toUpperCase()):'Waiting for the backend'}</span>${TB.err?`<p style="margin:8px 0 0">${esc(TB.err)}. Start it with <code>uvicorn app:app --port 8000</code> in <code>backend/</code>. The published artifact can't call other servers, so open <code>index.html</code> from your computer to use it. Showing the built-in map meanwhile.</p>`:''}</div>`:'';
+  $('#tSide').innerHTML=engCard+sel+words+lean+`<div class="card small mute">${refs.length} references, ${rated.length} rated. ${refs.length&&refs.length<6?'t-SNE starts at six references; PCA is used until then.':''}</div>`;
 }
 $('#tProj').onchange=()=>rTaste();
+const TB={key:'',data:null,busy:false,err:null};
+$('#tEng').value=pref.get('tEng','browser');$('#tUrl').value=pref.get('tUrl','http://localhost:8000');
+$('#tEng').onchange=()=>{pref.set('tEng',$('#tEng').value);TB.key='';rTaste()};
+$('#tUrl').onchange=()=>{pref.set('tUrl',$('#tUrl').value.trim());TB.key='';rTaste()};
+async function backendTaste(refs){
+  const url=($('#tUrl').value.trim()||'http://localhost:8000').replace(/\/$/,''),method=$('#tProj').value==='pca'?'pca':'umap',key=url+method+refs.map(r=>r.id+':'+r.rating).join();
+  if(TB.key===key||TB.busy||!refs.length)return;TB.key=key;TB.busy=true;
+  try{const res=await fetch(url+'/taste',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method,refs:refs.map(r=>({id:r.id,img:r.img,rating:r.rating}))})});if(!res.ok)throw new Error('The backend answered '+res.status);TB.data=await res.json();TB.err=null}
+  catch(e){TB.data=null;TB.err=e.message&&!/fetch/i.test(e.message)?e.message:'Could not reach '+url}
+  TB.busy=false;if(view==='taste')rTaste();
+}
 $('#tFile').onchange=async e=>{for(const f of e.target.files){try{const im=await loadImg(f),px=pixels(im);put({id:uid(),kind:'ref',img:thumb(im,240,.75),f:feats(px),palette:palette(px),rating:null,name:f.name},1)}catch(err){toast(err.message)}}e.target.value='';render()};
 function tClick(e){const g=e.target.closest('[data-ref]'),r=e.target.dataset;
   if(g){tSel=g.dataset.ref;rTaste();return}
